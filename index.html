@@ -1,0 +1,2336 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CBTU · Centro de Controle Operacional (CCO)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-app: #F6F7FB;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #EFF2F8;
+      --bg-hover: #F1F4FA;
+      --border: #DCE2EE;
+      --border-strong: #C5D0E4;
+      --text-primary: #0F172A;
+      --text-secondary: #475569;
+      --text-muted: #64748B;
+      --brand-blue: #1F4FD8;
+      --brand-blue-hover: #183FB3;
+      --brand-blue-soft: #EBF1FF;
+      --brand-blue-dark: #102B7A;
+
+      --status-red-bg: #FEF2F2;
+      --status-red-border: #FECACA;
+      --status-red-text: #B91C1C;
+      --status-red-solid: #DC2626;
+
+      --status-amber-bg: #FFFBEB;
+      --status-amber-border: #FDE68A;
+      --status-amber-text: #B45309;
+      --status-amber-solid: #D97706;
+
+      --status-green-bg: #F0FDF4;
+      --status-green-border: #BBF7D0;
+      --status-green-text: #15803D;
+      --status-green-solid: #16A34A;
+
+      --status-gray-bg: #F1F5F9;
+      --status-gray-border: #CBD5E1;
+      --status-gray-text: #475569;
+
+      --bar-normal: #94A3B8;
+      --bar-capacity-line: #334155;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 6px 20px rgba(15, 23, 42, 0.08);
+    }
+
+    body.cco-dark {
+      --bg-app: #0B101B;
+      --bg-surface: #121A2B;
+      --bg-subtle: #192338;
+      --bg-hover: #1E2942;
+      --border: #25334D;
+      --border-strong: #34476B;
+      --text-primary: #F1F5F9;
+      --text-secondary: #CBD5E1;
+      --text-muted: #94A3B8;
+      --brand-blue: #3B6EF6;
+      --brand-blue-hover: #5381FA;
+      --brand-blue-soft: rgba(59, 110, 246, 0.16);
+      --brand-blue-dark: #60A5FA;
+
+      --status-red-bg: rgba(220, 38, 38, 0.16);
+      --status-red-border: rgba(248, 113, 113, 0.4);
+      --status-red-text: #FCA5A5;
+      --status-red-solid: #EF4444;
+
+      --status-amber-bg: rgba(217, 119, 6, 0.16);
+      --status-amber-border: rgba(251, 191, 36, 0.4);
+      --status-amber-text: #FCD34D;
+      --status-amber-solid: #F59E0B;
+
+      --status-green-bg: rgba(22, 163, 74, 0.16);
+      --status-green-border: rgba(74, 222, 128, 0.35);
+      --status-green-text: #86EFAC;
+      --status-green-solid: #22C55E;
+
+      --status-gray-bg: rgba(148, 163, 184, 0.14);
+      --status-gray-border: rgba(148, 163, 184, 0.3);
+      --status-gray-text: #CBD5E1;
+
+      --bar-normal: #475569;
+      --bar-capacity-line: #E2E8F0;
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.55);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-app);
+      color: var(--text-primary);
+      display: flex;
+      min-height: 100vh;
+      font-variant-numeric: tabular-nums;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 244px;
+      background-color: var(--bg-surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      z-index: 30;
+      padding: 20px 14px;
+    }
+
+    .brand-header {
+      padding: 4px 10px 20px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+
+    .brand-title {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--brand-blue);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 3px;
+      font-weight: 500;
+    }
+
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.15s ease;
+    }
+
+    .nav-item:hover {
+      background-color: var(--bg-hover);
+      color: var(--text-primary);
+    }
+
+    .nav-item.active {
+      background-color: var(--brand-blue-soft);
+      color: var(--brand-blue);
+      border-color: rgba(31, 79, 216, 0.22);
+    }
+
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .nav-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--status-red-bg);
+      color: var(--status-red-text);
+      border: 1px solid var(--status-red-border);
+    }
+
+    .nav-badge.ok {
+      background: var(--status-green-bg);
+      color: var(--status-green-text);
+      border-color: var(--status-green-border);
+    }
+
+    .sidebar-footer {
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .cco-toggle-btn {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .cco-toggle-btn:hover {
+      border-color: var(--border-strong);
+    }
+
+    .flow-guide-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
+    .flow-guide-box strong {
+      color: var(--text-primary);
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    /* Main Layout */
+    .main-wrapper {
+      margin-left: 244px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      padding-bottom: 84px; /* space for fixed footer */
+    }
+
+    /* Top Filter Bar */
+    .topbar {
+      background-color: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .filter-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .filter-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .filter-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    select.control-select {
+      appearance: none;
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 8px 34px 8px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364748B' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 10px center;
+    }
+
+    select.control-select:focus {
+      outline: 2px solid var(--brand-blue);
+      border-color: var(--brand-blue);
+    }
+
+    .sync-status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      background: var(--bg-subtle);
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .sync-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: var(--status-green-solid);
+    }
+
+    /* Stepper Indicator inside Demanda */
+    .flow-stepper {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .step-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .step-pill.active {
+      background: var(--brand-blue-soft);
+      border-color: var(--brand-blue);
+      color: var(--brand-blue);
+    }
+
+    .step-pill.done {
+      background: var(--status-green-bg);
+      border-color: var(--status-green-border);
+      color: var(--status-green-text);
+    }
+
+    .step-arrow {
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    /* Content Container */
+    .content-area {
+      padding: 24px 28px;
+      max-width: 1360px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .screen-header {
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .screen-eyebrow {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--brand-blue);
+      margin-bottom: 4px;
+    }
+
+    .screen-title {
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    .screen-subtitle {
+      font-size: 14px;
+      color: var(--text-secondary);
+      margin-top: 4px;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    /* Status Badges (Always text + color) */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .badge-red {
+      background: var(--status-red-bg);
+      color: var(--status-red-text);
+      border-color: var(--status-red-border);
+    }
+
+    .badge-amber {
+      background: var(--status-amber-bg);
+      color: var(--status-amber-text);
+      border-color: var(--status-amber-border);
+    }
+
+    .badge-green {
+      background: var(--status-green-bg);
+      color: var(--status-green-text);
+      border-color: var(--status-green-border);
+    }
+
+    .badge-gray {
+      background: var(--status-gray-bg);
+      color: var(--status-gray-text);
+      border-color: var(--status-gray-border);
+    }
+
+    /* Buttons */
+    .btn-primary {
+      background-color: var(--brand-blue);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 10px;
+      padding: 12px 20px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background-color: var(--brand-blue-hover);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      background-color: var(--bg-surface);
+      color: var(--text-primary);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-secondary:hover {
+      background-color: var(--bg-hover);
+    }
+
+    /* Screen 1: Raio-X Grid */
+    .raiox-grid {
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .legend-bar {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      font-size: 13px;
+      color: var(--text-secondary);
+      flex-wrap: wrap;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 500;
+    }
+
+    .legend-swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+
+    .legend-line {
+      width: 16px;
+      height: 0;
+      border-top: 2px dashed var(--bar-capacity-line);
+      display: inline-block;
+    }
+
+    /* Horizontal Bar Chart */
+    .chart-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 10px;
+      position: relative;
+    }
+
+    .chart-row {
+      display: grid;
+      grid-template-columns: 74px 1fr 125px;
+      align-items: center;
+      gap: 14px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      transition: background-color 0.15s ease;
+      cursor: pointer;
+    }
+
+    .chart-row:hover {
+      background-color: var(--bg-hover);
+    }
+
+    .chart-row.selected-hour {
+      background-color: var(--brand-blue-soft);
+      outline: 1px solid rgba(31, 79, 216, 0.28);
+    }
+
+    .hour-label {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .bar-track-wrapper {
+      position: relative;
+      height: 30px;
+      background-color: var(--bg-subtle);
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      padding-right: 8px;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 6px;
+      background-color: var(--bar-normal);
+      transition: width 0.35s ease, background-color 0.25s ease;
+      display: flex;
+      align-items: center;
+      padding-left: 10px;
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+
+    .bar-fill.critical {
+      background-color: var(--status-red-solid);
+    }
+
+    .bar-fill.high-attention {
+      background-color: var(--brand-blue);
+    }
+
+    .capacity-marker {
+      position: absolute;
+      top: -4px;
+      bottom: -4px;
+      width: 2px;
+      border-left: 2px dashed var(--bar-capacity-line);
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .freq-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-align: right;
+    }
+
+    /* Alert Card Right */
+    .alert-card {
+      border-radius: 14px;
+      padding: 20px;
+      border: 1px solid var(--status-red-border);
+      background-color: var(--status-red-bg);
+    }
+
+    .alert-card.ok-state {
+      border-color: var(--status-green-border);
+      background-color: var(--status-green-bg);
+    }
+
+    .alert-title {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--status-red-text);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .alert-card.ok-state .alert-title {
+      color: var(--status-green-text);
+    }
+
+    .alert-line-name {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 6px;
+    }
+
+    .alert-metrics {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--status-red-text);
+      margin-bottom: 14px;
+    }
+
+    .alert-card.ok-state .alert-metrics {
+      color: var(--status-green-text);
+    }
+
+    .alert-detail {
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+      margin-bottom: 18px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(185, 28, 28, 0.15);
+    }
+
+    .alert-card.ok-state .alert-detail {
+      border-top-color: rgba(21, 128, 61, 0.15);
+    }
+
+    /* Tooltip */
+    .chart-tooltip {
+      position: fixed;
+      z-index: 100;
+      background: var(--text-primary);
+      color: var(--bg-surface);
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 12px;
+      line-height: 1.5;
+      pointer-events: none;
+      box-shadow: var(--shadow-md);
+      display: none;
+      min-width: 210px;
+    }
+
+    body.cco-dark .chart-tooltip {
+      background: #1E293B;
+      color: #F8FAFC;
+      border: 1px solid var(--border-strong);
+    }
+
+    /* Screen 2: Simulação */
+    .objective-banner {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--brand-blue);
+      border-radius: 10px;
+      padding: 12px 16px;
+      margin-bottom: 20px;
+      font-size: 14px;
+      color: var(--text-secondary);
+    }
+
+    .objective-banner strong {
+      color: var(--text-primary);
+    }
+
+    .sim-comparison {
+      display: grid;
+      grid-template-columns: 1fr 140px 1fr;
+      gap: 16px;
+      align-items: stretch;
+      margin-bottom: 20px;
+    }
+
+    .scenario-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+    }
+
+    .scenario-box.optimized {
+      border: 2px solid var(--brand-blue);
+    }
+
+    .scenario-tag {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .scenario-metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .metric-cell {
+      background: var(--bg-subtle);
+      padding: 12px;
+      border-radius: 10px;
+    }
+
+    .metric-cell-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .metric-cell-val {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .sim-arrow-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 8px;
+      color: var(--brand-blue);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .delta-pill {
+      background: var(--status-green-bg);
+      color: var(--status-green-text);
+      border: 1px solid var(--status-green-border);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .slider-controls-grid {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      gap: 20px;
+    }
+
+    .range-wrapper {
+      margin: 16px 0 8px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--brand-blue);
+      cursor: pointer;
+      height: 6px;
+    }
+
+    .range-ticks {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+
+    .constraint-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .constraint-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      padding: 8px 12px;
+      background: var(--bg-subtle);
+      border-radius: 8px;
+    }
+
+    /* Screen 3: Manutenção Preventiva Priorizada */
+    .maint-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .priority-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .priority-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      background: var(--bg-surface);
+    }
+
+    .priority-item:hover {
+      border-color: var(--border-strong);
+    }
+
+    .priority-item.selected {
+      border: 2px solid var(--brand-blue);
+      background: var(--brand-blue-soft);
+    }
+
+    .priority-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .priority-rank {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .priority-impact {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+    }
+
+    .priority-reason {
+      font-size: 12px;
+      color: var(--text-muted);
+      background: var(--bg-subtle);
+      padding: 8px 10px;
+      border-radius: 8px;
+      line-height: 1.4;
+    }
+
+    .checklist-group {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .check-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+    }
+
+    .check-row.missing {
+      border-color: var(--status-red-border);
+      background: var(--status-red-bg);
+    }
+
+    .check-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 3px;
+    }
+
+    .check-desc {
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    /* Metas / Falhas / Tabela Manutenção */
+    .kpi-4-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .kpi-card-big {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+    }
+
+    .kpi-card-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .kpi-card-number {
+      font-size: 32px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      margin-bottom: 8px;
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    .data-table th {
+      text-align: left;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-muted);
+      font-weight: 600;
+      background: var(--bg-subtle);
+    }
+
+    .data-table td {
+      padding: 13px 14px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-primary);
+      vertical-align: middle;
+    }
+
+    /* Fixed Footer */
+    .fixed-footer {
+      position: fixed;
+      bottom: 0;
+      left: 244px;
+      right: 0;
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border);
+      padding: 14px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      z-index: 25;
+      box-shadow: 0 -2px 10px rgba(15, 23, 42, 0.04);
+    }
+
+    .footer-kpis {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+
+    .footer-kpi-item {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .footer-kpi-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .footer-kpi-value {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .footer-action-area {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .footer-hint {
+      font-size: 12px;
+      color: var(--text-muted);
+      max-width: 280px;
+      text-align: right;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 20px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      max-width: 480px;
+      width: 100%;
+      padding: 24px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .modal-body {
+      font-size: 14px;
+      color: var(--text-secondary);
+      line-height: 1.55;
+      margin-bottom: 18px;
+    }
+
+    .diff-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 18px;
+      font-size: 13px;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    /* Empty / Train Corner Illustration */
+    .train-watermark {
+      position: fixed;
+      bottom: 86px;
+      right: 24px;
+      opacity: 0.16;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Toast */
+    .toast-banner {
+      position: fixed;
+      top: 74px;
+      right: 28px;
+      background: var(--text-primary);
+      color: var(--bg-surface);
+      padding: 12px 18px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: var(--shadow-md);
+      z-index: 90;
+      display: none;
+      align-items: center;
+      gap: 10px;
+    }
+
+    @media (max-width: 1080px) {
+      .raiox-grid, .maint-grid, .slider-controls-grid {
+        grid-template-columns: 1fr;
+      }
+      .sim-comparison {
+        grid-template-columns: 1fr;
+      }
+      .kpi-4-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 820px) {
+      .sidebar {
+        width: 100%;
+        position: static;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
+      .main-wrapper {
+        margin-left: 0;
+      }
+      .fixed-footer {
+        left: 0;
+        flex-direction: column;
+        align-items: stretch;
+      }
+      body {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div>
+      <div class="brand-header">
+        <div class="brand-title">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="3" width="16" height="15" rx="3"></rect>
+            <path d="M4 11h16"></path>
+            <path d="M12 3v8"></path>
+            <path d="m8 18-2 3"></path>
+            <path d="m16 18 2 3"></path>
+            <circle cx="8.5" cy="14.5" r="1"></circle>
+            <circle cx="15.5" cy="14.5" r="1"></circle>
+          </svg>
+          CBTU
+        </div>
+        <div class="brand-sub">Sala de Controle · CCO</div>
+      </div>
+
+      <nav class="nav-list" aria-label="Navegação principal">
+        <button class="nav-item" data-nav="metas" onclick="navigateTo('metas')">
+          <span class="nav-left">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+            Metas
+          </span>
+          <span class="nav-badge ok" id="nav-badge-metas">Placar</span>
+        </button>
+
+        <button class="nav-item active" data-nav="demanda" onclick="navigateTo('demanda')">
+          <span class="nav-left">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+            Demanda
+          </span>
+          <span class="nav-badge" id="nav-badge-demanda">135%</span>
+        </button>
+
+        <button class="nav-item" data-nav="falhas" onclick="navigateTo('falhas')">
+          <span class="nav-left">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            Falhas
+          </span>
+          <span class="nav-badge" id="nav-badge-falhas">2 padrões</span>
+        </button>
+
+        <button class="nav-item" data-nav="manutencao" onclick="navigateTo('manutencao')">
+          <span class="nav-left">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+            Manutenção
+          </span>
+          <span class="nav-badge" id="nav-badge-manut">Priorizar</span>
+        </button>
+      </nav>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="flow-guide-box">
+        <strong>Fluxo operacional</strong>
+        1. Ver gargalo → 2. Simular grade → 3. Garantir frota e via.
+      </div>
+      <button class="cco-toggle-btn" onclick="toggleDarkMode()" id="cco-mode-btn">
+        <span>Modo CCO (Telão)</span>
+        <span id="cco-mode-state">Desligado</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- MAIN WRAPPER -->
+  <div class="main-wrapper">
+    <!-- TOP CONTEXT BAR -->
+    <header class="topbar">
+      <div class="filter-group">
+        <div class="filter-item">
+          <span class="filter-label">Linha</span>
+          <select id="filter-linha" class="control-select" onchange="handleFilterChange()">
+            <option value="sul" selected>Linha Sul (Elétrica)</option>
+            <option value="centro">Linha Centro (Elétrica)</option>
+            <option value="diesel">Linha Diesel (VLT)</option>
+          </select>
+        </div>
+
+        <div class="filter-item">
+          <span class="filter-label">Faixa horária</span>
+          <select id="filter-faixa" class="control-select" onchange="handleFilterChange()">
+            <option value="06h-07h">06h–07h (Início pico)</option>
+            <option value="07h-08h" selected>07h–08h (Pico manhã)</option>
+            <option value="08h-09h">08h–09h (Pico manhã)</option>
+            <option value="17h-18h">17h–18h (Pico tarde)</option>
+            <option value="18h-19h">18h–19h (Pico tarde)</option>
+          </select>
+        </div>
+
+        <div class="filter-item">
+          <span class="filter-label">Estação</span>
+          <select id="filter-estacao" class="control-select" onchange="handleFilterChange()">
+            <option value="todas" selected>Todas as estações (Soma)</option>
+            <option value="central">Estação Central</option>
+            <option value="joana">Estação Joana Bezerra</option>
+            <option value="aeroporto">Estação Aeroporto</option>
+            <option value="cajueiro">Estação Cajueiro Seco</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="sync-status">
+        <span class="sync-dot"></span>
+        <span id="sync-text">Dados sincronizados · Atualizado há 1 min</span>
+      </div>
+    </header>
+
+    <!-- DYNAMIC CONTENT AREA -->
+    <main class="content-area" id="main-content"></main>
+  </div>
+
+  <!-- SUBTLE TRAIN LINE ILLUSTRATION -->
+  <div class="train-watermark" aria-hidden="true">
+    <svg width="160" height="44" viewBox="0 0 160 44" fill="none" stroke="#1F4FD8" stroke-width="1.6">
+      <path d="M2 38h156" />
+      <rect x="18" y="10" width="116" height="22" rx="6" />
+      <path d="M134 14l14 10v8h-14" />
+      <rect x="28" y="15" width="16" height="8" rx="1.5" />
+      <rect x="50" y="15" width="16" height="8" rx="1.5" />
+      <rect x="72" y="15" width="16" height="8" rx="1.5" />
+      <rect x="94" y="15" width="16" height="8" rx="1.5" />
+      <circle cx="36" cy="35" r="3" />
+      <circle cx="116" cy="35" r="3" />
+    </svg>
+  </div>
+
+  <!-- FIXED ACTION FOOTER -->
+  <footer class="fixed-footer">
+    <div class="footer-kpis" id="footer-kpis"></div>
+    <div class="footer-action-area">
+      <div class="footer-hint" id="footer-hint"></div>
+      <button class="btn-primary" id="footer-primary-btn"></button>
+    </div>
+  </footer>
+
+  <!-- TOOLTIP -->
+  <div class="chart-tooltip" id="chart-tooltip"></div>
+
+  <!-- TOAST -->
+  <div class="toast-banner" id="toast-banner"></div>
+
+  <!-- CONFIRMATION MODAL -->
+  <div class="modal-backdrop" id="confirm-modal">
+    <div class="modal-box">
+      <div class="modal-title" id="modal-title">Confirmar ação</div>
+      <div class="modal-body" id="modal-body"></div>
+      <div class="diff-box" id="modal-diff"></div>
+      <div class="modal-actions">
+        <button class="btn-secondary" onclick="closeModal()">Cancelar</button>
+        <button class="btn-primary" id="modal-confirm-btn">Confirmar envio</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================
+    // ESTADO CENTRAL DO SISTEMA (PROTÓTIPO INTERATIVO CBTU)
+    // =========================================================
+    const state = {
+      activeTab: 'demanda',     // 'metas' | 'demanda' | 'falhas' | 'manutencao'
+      demandaSubView: 'raiox',  // 'raiox' | 'simulacao'
+      linha: 'sul',
+      faixa: '07h-08h',
+      estacao: 'todas',
+      darkMode: false,
+
+      // Parâmetros de simulação (Tela 2)
+      targetHeadway: 6, // minutos (padrão otimizado)
+      gradeEnviada: false,
+      gradeEnviadaHora: null,
+
+      // Parâmetros de manutenção (Tela 3)
+      selectedPriorityId: 'rede-aerea-sul',
+      pecaSolicitada: false,
+      osAgendadas: [],
+
+      // KPIs globais (atualizam conforme o usuário executa o fluxo)
+      kpis: {
+        disponibilidade: 86,
+        pontualidade: 88,
+        prazoPreventivo: 82,
+        satisfacao: 74
+      }
+    };
+
+    // Dados por linha
+    const lineConfigs = {
+      sul: {
+        nome: 'Linha Sul',
+        frotaTotal: 14,
+        frotaDisponivel: 12,
+        frotaManutencao: 2,
+        voltaCompletaMin: 60,
+        capacidadePorTrem: 1000,
+        intervaloAtual: 10,
+        criticoAlertaLimite: 110,
+        horas: [
+          { faixa: '06h-07h', label: '06h', entradas: 5400, trensHora: 6, estacaoCheia: 'Cajueiro Seco' },
+          { faixa: '07h-08h', label: '07h', entradas: 8100, trensHora: 6, estacaoCheia: 'Joana Bezerra' },
+          { faixa: '08h-09h', label: '08h', entradas: 7200, trensHora: 6, estacaoCheia: 'Central' },
+          { faixa: '09h-10h', label: '09h', entradas: 4200, trensHora: 5, estacaoCheia: 'Aeroporto' },
+          { faixa: '12h-13h', label: '12h', entradas: 3900, trensHora: 5, estacaoCheia: 'Central' },
+          { faixa: '17h-18h', label: '17h', entradas: 7500, trensHora: 6, estacaoCheia: 'Central' },
+          { faixa: '18h-19h', label: '18h', entradas: 6800, trensHora: 6, estacaoCheia: 'Joana Bezerra' }
+        ]
+      },
+      centro: {
+        nome: 'Linha Centro',
+        frotaTotal: 18,
+        frotaDisponivel: 16,
+        frotaManutencao: 2,
+        voltaCompletaMin: 64,
+        capacidadePorTrem: 1050,
+        intervaloAtual: 8,
+        criticoAlertaLimite: 110,
+        horas: [
+          { faixa: '06h-07h', label: '06h', entradas: 6200, trensHora: 7, estacaoCheia: 'Camaragibe' },
+          { faixa: '07h-08h', label: '07h', entradas: 8300, trensHora: 7, estacaoCheia: 'Joana Bezerra' },
+          { faixa: '08h-09h', label: '08h', entradas: 7100, trensHora: 7, estacaoCheia: 'Central' },
+          { faixa: '09h-10h', label: '09h', entradas: 4800, trensHora: 6, estacaoCheia: 'Afogados' },
+          { faixa: '12h-13h', label: '12h', entradas: 4500, trensHora: 6, estacaoCheia: 'Central' },
+          { faixa: '17h-18h', label: '17h', entradas: 8000, trensHora: 7, estacaoCheia: 'Central' },
+          { faixa: '18h-19h', label: '18h', entradas: 6900, trensHora: 7, estacaoCheia: 'Jaboatão' }
+        ]
+      },
+      diesel: {
+        nome: 'Linha Diesel (VLT)',
+        frotaTotal: 8,
+        frotaDisponivel: 7,
+        frotaManutencao: 1,
+        voltaCompletaMin: 80,
+        capacidadePorTrem: 600,
+        intervaloAtual: 20,
+        criticoAlertaLimite: 110,
+        horas: [
+          { faixa: '06h-07h', label: '06h', entradas: 1500, trensHora: 3, estacaoCheia: 'Cabo' },
+          { faixa: '07h-08h', label: '07h', entradas: 1950, trensHora: 3, estacaoCheia: 'Cajueiro Seco' },
+          { faixa: '08h-09h', label: '08h', entradas: 1620, trensHora: 3, estacaoCheia: 'Curado' },
+          { faixa: '09h-10h', label: '09h', entradas: 1100, trensHora: 2, estacaoCheia: 'Cabo' },
+          { faixa: '12h-13h', label: '12h', entradas: 1050, trensHora: 2, estacaoCheia: 'Cajueiro Seco' },
+          { faixa: '17h-18h', label: '17h', entradas: 1880, trensHora: 3, estacaoCheia: 'Cajueiro Seco' },
+          { faixa: '18h-19h', label: '18h', entradas: 1540, trensHora: 3, estacaoCheia: 'Cabo' }
+        ]
+      }
+    };
+
+    const priorityQueue = [
+      {
+        id: 'rede-aerea-sul',
+        rank: '1º Rede aérea · Setor Sul (Km 14–18)',
+        riscoLabel: 'Crítico · Risco alto',
+        riscoClass: 'badge-red',
+        impacto: '4 falhas em 30 dias · 12.400 passageiros afetados',
+        motivo: 'Padrão identificado na aba Falhas: aquecimento de isoladores nos horários de pico (07h–09h) com intervalo reduzido.',
+        janela: 'Hoje · Janela noturna (00h30 às 04h00)',
+        equipe: 'Equipe Rede Aérea B (4 técnicos alocados)',
+        pecaNome: 'Isolador polimérico 3kV',
+        estoqueAtual: 2,
+        estoqueNecessario: 6
+      },
+      {
+        id: 'tracao-metro-08',
+        rank: '2º Sistema de tração · Metrô TUE-08',
+        riscoLabel: 'Atenção · Vence em 3 dias',
+        riscoClass: 'badge-amber',
+        impacto: '11.800 km rodados (limite preventivo: 12.000 km)',
+        motivo: 'Necessário liberar o TUE-08 antes do vencimento para manter 12 trens disponíveis na nova grade de pico.',
+        janela: 'Amanhã · Janela noturna (00h30 às 04h00)',
+        equipe: 'Equipe Tração & Freios A (3 técnicos alocados)',
+        pecaNome: 'Escova de carvão motor tração',
+        estoqueAtual: 16,
+        estoqueNecessario: 8
+      },
+      {
+        id: 'sinalizacao-jb',
+        rank: '3º Circuito de via · AMV Joana Bezerra',
+        riscoLabel: 'No prazo · Monitorado',
+        riscoClass: 'badge-green',
+        impacto: '1 falha intermitente em 30 dias · 3.100 passageiros',
+        motivo: 'Ponto de cruzamento crítico para cumprir o intervalo de 6 minutos entre trens sem retenção.',
+        janela: 'Quinta-feira · Janela noturna (01h00 às 03h30)',
+        equipe: 'Equipe Sinalização C (2 técnicos alocados)',
+        pecaNome: 'Relé vital de via',
+        estoqueAtual: 4,
+        estoqueNecessario: 2
+      }
+    ];
+
+    const falhasPadroes = [
+      {
+        padrao: 'Isoladores da rede aérea aquecendo sob alta frequência',
+        local: 'Linha Sul · Setor Sul (Km 14–18)',
+        ocorrencias: '4 ocorrências nos últimos 30 dias',
+        passageiros: '12.400 passageiros atrasados',
+        status: 'Enviado à fila de manutenção (1º)',
+        badgeClass: 'badge-red'
+      },
+      {
+        padrao: 'Vencimento de ciclo preventivo de tração por aumento de viagens',
+        local: 'Frota Elétrica · TUE-08 e TUE-11',
+        ocorrencias: 'Atingindo 98% da quilometragem limite',
+        passageiros: 'Risco de indisponibilidade no pico',
+        status: 'Enviado à fila de manutenção (2º)',
+        badgeClass: 'badge-amber'
+      },
+      {
+        padrao: 'Lentidão na mudança de chave (AMV) em horário chuvoso',
+        local: 'Entroncamento Joana Bezerra',
+        ocorrencias: '1 ocorrência em 30 dias',
+        passageiros: '3.100 passageiros com +4 min',
+        status: 'Monitorado (3º)',
+        badgeClass: 'badge-green'
+      }
+    ];
+
+    const inspecoesTabela = [
+      { os: 'OS-2026-084', ativo: 'Rede aérea · Setor Sul', tipo: 'Preventiva Priorizada', janela: 'Hoje · 00h30', equipe: 'Rede Aérea B', status: 'Aguardando agendamento', badge: 'badge-amber' },
+      { os: 'OS-2026-081', ativo: 'Metrô TUE-04 (Freios)', tipo: 'Preventiva Ciclo B', janela: 'Ontem · 01h00', equipe: 'Tração A', status: 'Concluída no prazo', badge: 'badge-gray' },
+      { os: 'OS-2026-079', ativo: 'Via Permanente · Km 09', tipo: 'Ultrassom de trilho', janela: 'Há 2 dias', equipe: 'Via Norte', status: 'Concluída no prazo', badge: 'badge-gray' }
+    ];
+
+    // =========================================================
+    // FUNÇÕES DE CÁLCULO E AUXILIARES
+    // =========================================================
+    function getStationFactor() {
+      const factors = {
+        todas: 1.0,
+        central: 0.34,
+        joana: 0.28,
+        aeroporto: 0.18,
+        cajueiro: 0.20
+      };
+      return factors[state.estacao] || 1.0;
+    }
+
+    function getComputedHours() {
+      const cfg = lineConfigs[state.linha];
+      const factor = getStationFactor();
+      return cfg.horas.map(h => {
+        // Se a grade otimizada já foi enviada, reduz lotação nos horários de pico
+        const isPeak = ['07h-08h', '08h-09h', '17h-18h'].includes(h.faixa);
+        const trensHoraEfetivo = (state.gradeEnviada && isPeak)
+          ? Math.round(60 / state.targetHeadway)
+          : h.trensHora;
+
+        const entradas = Math.round(h.entradas * factor);
+        const capacidade = Math.round(trensHoraEfetivo * cfg.capacidadePorTrem * factor);
+        const lotacao = Math.round((entradas / capacidade) * 100);
+
+        return {
+          ...h,
+          entradas,
+          capacidade,
+          trensHoraEfetivo,
+          lotacao
+        };
+      });
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast-banner');
+      el.textContent = msg;
+      el.style.display = 'flex';
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        el.style.display = 'none';
+      }, 4000);
+    }
+
+    function toggleDarkMode() {
+      state.darkMode = !state.darkMode;
+      document.body.classList.toggle('cco-dark', state.darkMode);
+      document.getElementById('cco-mode-state').textContent = state.darkMode ? 'Ligado' : 'Desligado';
+    }
+
+    function handleFilterChange() {
+      state.linha = document.getElementById('filter-linha').value;
+      state.faixa = document.getElementById('filter-faixa').value;
+      state.estacao = document.getElementById('filter-estacao').value;
+
+      // Ajusta intervalo sugerido conforme linha
+      const cfg = lineConfigs[state.linha];
+      state.targetHeadway = Math.max(5, cfg.intervaloAtual - 4);
+      render();
+    }
+
+    function navigateTo(tab, subView = null) {
+      state.activeTab = tab;
+      if (subView) {
+        state.demandaSubView = subView;
+      }
+      document.querySelectorAll('.nav-item').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.nav === tab);
+      });
+      render();
+    }
+
+    function openModal({ title, body, diffHtml, confirmLabel, onConfirm }) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-body').textContent = body;
+      document.getElementById('modal-diff').innerHTML = diffHtml;
+      const btn = document.getElementById('modal-confirm-btn');
+      btn.textContent = confirmLabel;
+      btn.onclick = () => {
+        closeModal();
+        onConfirm();
+      };
+      document.getElementById('confirm-modal').classList.add('open');
+    }
+
+    function closeModal() {
+      document.getElementById('confirm-modal').classList.remove('open');
+    }
+
+    // =========================================================
+    // RENDERIZAÇÃO DAS TELAS
+    // =========================================================
+    function renderStepper() {
+      const step1Done = state.demandaSubView === 'simulacao' || state.gradeEnviada;
+      const step2Done = state.gradeEnviada;
+      const step3Done = state.osAgendadas.length > 0;
+
+      return `
+        <div class="flow-stepper">
+          <button class="step-pill ${state.activeTab === 'demanda' && state.demandaSubView === 'raiox' ? 'active' : (step1Done ? 'done' : '')}"
+                  onclick="navigateTo('demanda', 'raiox')">
+            <span>1. Raio-X da operação</span>
+          </button>
+          <span class="step-arrow">→</span>
+          <button class="step-pill ${state.activeTab === 'demanda' && state.demandaSubView === 'simulacao' ? 'active' : (step2Done ? 'done' : '')}"
+                  onclick="navigateTo('demanda', 'simulacao')">
+            <span>2. Ajuste de oferta nos picos</span>
+          </button>
+          <span class="step-arrow">→</span>
+          <button class="step-pill ${state.activeTab === 'manutencao' ? 'active' : (step3Done ? 'done' : '')}"
+                  onclick="navigateTo('manutencao')">
+            <span>3. Manutenção preventiva priorizada</span>
+          </button>
+        </div>
+      `;
+    }
+
+    // TELA 1: RAIO-X DA OPERAÇÃO
+    function renderRaioX() {
+      const cfg = lineConfigs[state.linha];
+      const hours = getComputedHours();
+      const maxScale = Math.max(...hours.map(h => Math.max(h.entradas, h.capacidade))) * 1.08;
+
+      // Encontra o ponto mais crítico acima de 110%
+      const criticalHours = hours.filter(h => h.lotacao > cfg.criticoAlertaLimite);
+      const worstHour = criticalHours.sort((a, b) => b.lotacao - a.lotacao)[0];
+
+      const badgeDemanda = document.getElementById('nav-badge-demanda');
+      if (worstHour) {
+        badgeDemanda.textContent = `${worstHour.lotacao}%`;
+        badgeDemanda.className = 'nav-badge';
+      } else {
+        badgeDemanda.textContent = 'Normal';
+        badgeDemanda.className = 'nav-badge ok';
+      }
+
+      const barsHtml = hours.map(h => {
+        const widthPct = Math.min(100, Math.round((h.entradas / maxScale) * 100));
+        const capPct = Math.min(98, Math.round((h.capacidade / maxScale) * 100));
+        const isCritical = h.lotacao > cfg.criticoAlertaLimite;
+        const isSelected = h.faixa === state.faixa;
+
+        return `
+          <div class="chart-row ${isSelected ? 'selected-hour' : ''}"
+               onclick="selectHourFromChart('${h.faixa}')"
+               onmousemove="showBarTooltip(event, '${h.faixa}', ${h.entradas}, ${h.capacidade}, ${h.lotacao}, '${h.estacaoCheia}', ${h.trensHoraEfetivo})"
+               onmouseleave="hideBarTooltip()">
+            <div class="hour-label">${h.faixa}</div>
+            <div class="bar-track-wrapper">
+              <div class="bar-fill ${isCritical ? 'critical' : ''}" style="width: ${widthPct}%">
+                ${h.entradas.toLocaleString('pt-BR')} pass. (${h.lotacao}%)
+              </div>
+              <div class="capacity-marker" style="left: ${capPct}%" title="Capacidade instalada: ${h.capacidade.toLocaleString('pt-BR')} passageiros"></div>
+            </div>
+            <div class="freq-label">${h.trensHoraEfetivo} metrôs/h</div>
+          </div>
+        `;
+      }).join('');
+
+      const alertHtml = worstHour ? `
+        <div class="alert-card">
+          <div class="alert-title">
+            <span>● Alerta crítico de lotação</span>
+          </div>
+          <div class="alert-line-name">${cfg.nome} (${worstHour.faixa})</div>
+          <div class="alert-metrics">
+            Lotação ${worstHour.lotacao}% · Intervalo atual: ${Math.round(60 / worstHour.trensHoraEfetivo)} min
+          </div>
+          <div class="alert-detail">
+            Entradas nas catracas superaram a capacidade dos ${worstHour.trensHoraEfetivo} trens/hora.
+            Estação mais carregada: <strong>${worstHour.estacaoCheia}</strong>.
+          </div>
+          <button class="btn-primary" style="width: 100%;" onclick="navigateTo('demanda', 'simulacao')">
+            Simular redistribuição de frota →
+          </button>
+        </div>
+      ` : `
+        <div class="alert-card ok-state">
+          <div class="alert-title">
+            <span>✓ Operação equilibrada</span>
+          </div>
+          <div class="alert-line-name">Nenhum ponto crítico agora</div>
+          <div class="alert-metrics">
+            Todas as faixas abaixo do limite de ${cfg.criticoAlertaLimite}%
+          </div>
+          <div class="alert-detail">
+            A oferta atual de trens atende à demanda registrada nas catracas.
+            ${state.gradeEnviada ? `Nova grade enviada às ${state.gradeEnviadaHora} em operação.` : ''}
+          </div>
+          <button class="btn-primary" style="width: 100%;" onclick="navigateTo('manutencao')">
+            Verificar manutenção preventiva →
+          </button>
+        </div>
+      `;
+
+      return `
+        ${renderStepper()}
+        <div class="screen-header">
+          <div>
+            <div class="screen-eyebrow">Tela 1 · Raio-X da operação</div>
+            <h1 class="screen-title">Onde e quando falta trem?</h1>
+            <p class="screen-subtitle">Compare as entradas nas catracas com a capacidade dos trens em circulação.</p>
+          </div>
+          ${state.gradeEnviada ? `<span class="badge badge-green">Grade enviada ao CCO às ${state.gradeEnviadaHora}</span>` : ''}
+        </div>
+
+        <div class="raiox-grid">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Demanda nas catracas × Capacidade por faixa horária</div>
+              <div class="legend-bar">
+                <span class="legend-item"><span class="legend-swatch" style="background: var(--bar-normal)"></span> Entradas nas catracas</span>
+                <span class="legend-item"><span class="legend-swatch" style="background: var(--status-red-solid)"></span> Acima de 110%</span>
+                <span class="legend-item"><span class="legend-line"></span> Capacidade total</span>
+              </div>
+            </div>
+            <div class="chart-list">
+              ${barsHtml}
+            </div>
+          </div>
+
+          ${alertHtml}
+        </div>
+      `;
+    }
+
+    function selectHourFromChart(faixa) {
+      state.faixa = faixa;
+      document.getElementById('filter-faixa').value = faixa;
+      render();
+    }
+
+    function showBarTooltip(e, faixa, entradas, capacidade, lotacao, estacaoCheia, trensHora) {
+      const tip = document.getElementById('chart-tooltip');
+      tip.innerHTML = `
+        <strong>Faixa ${faixa} (${trensHora} metrôs/h)</strong><br>
+        Entradas nas catracas: <strong>${entradas.toLocaleString('pt-BR')}</strong><br>
+        Capacidade ofertada: <strong>${capacidade.toLocaleString('pt-BR')}</strong><br>
+        Lotação estimada: <strong>${lotacao}%</strong><br>
+        Estação mais cheia: <strong>${estacaoCheia}</strong>
+      `;
+      tip.style.display = 'block';
+      tip.style.left = `${Math.min(window.innerWidth - 240, e.clientX + 14)}px`;
+      tip.style.top = `${Math.max(12, e.clientY - 24)}px`;
+    }
+
+    function hideBarTooltip() {
+      document.getElementById('chart-tooltip').style.display = 'none';
+    }
+
+    // TELA 2: AJUSTE DE OFERTA NOS PICOS
+    function renderSimulacao() {
+      const cfg = lineConfigs[state.linha];
+      const baseHour = cfg.horas.find(h => h.faixa === state.faixa) || cfg.horas[1];
+      const factor = getStationFactor();
+
+      const entradasAtuais = Math.round(baseHour.entradas * factor);
+      const trensHoraAtual = baseHour.trensHora;
+      const intervaloAtual = Math.round(60 / trensHoraAtual);
+      const capAtual = Math.round(trensHoraAtual * cfg.capacidadePorTrem * factor);
+      const lotacaoAtual = Math.round((entradasAtuais / capAtual) * 100);
+
+      // Cálculo cenário simulado
+      const novoIntervalo = state.targetHeadway;
+      const trensHoraNovo = Math.round(60 / novoIntervalo);
+      const trensNecessariosNoCircuito = Math.ceil(cfg.voltaCompletaMin / novoIntervalo);
+      const frotaSuficiente = trensNecessariosNoCircuito <= cfg.frotaDisponivel;
+
+      const capNova = Math.round(trensHoraNovo * cfg.capacidadePorTrem * factor);
+      const lotacaoNova = Math.round((entradasAtuais / capNova) * 100);
+      const reducaoPP = lotacaoNova - lotacaoAtual; // negativo = melhoria
+
+      return `
+        ${renderStepper()}
+        <div class="screen-header">
+          <div>
+            <div class="screen-eyebrow">Tela 2 · Ajuste de oferta nos picos</div>
+            <h1 class="screen-title">Dá para resolver sem comprar metrô?</h1>
+            <p class="screen-subtitle">Simule a redistribuição da frota existente para o horário ${state.faixa} na ${cfg.nome}.</p>
+          </div>
+          <button class="btn-secondary" onclick="navigateTo('demanda', 'raiox')">← Voltar ao Raio-X</button>
+        </div>
+
+        <div class="objective-banner">
+          <strong>Objetivo desta etapa:</strong> reduzir a superlotação nos picos redistribuindo a oferta ao longo do dia, atacando a causa de frota insuficiente apenas com os trens que já existem.
+        </div>
+
+        <div class="sim-comparison">
+          <!-- Cenário Atual -->
+          <div class="scenario-box">
+            <div class="scenario-tag">
+              <span>Cenário atual (${state.faixa})</span>
+              <span class="badge ${lotacaoAtual > 100 ? 'badge-red' : 'badge-green'}">
+                ${lotacaoAtual > 100 ? 'Superlotado' : 'Normal'}
+              </span>
+            </div>
+            <div style="font-size: 15px; font-weight: 600; color: var(--text-secondary);">
+              Grade vigente na ${cfg.nome}
+            </div>
+            <div class="scenario-metrics-grid">
+              <div class="metric-cell">
+                <div class="metric-cell-label">Intervalo</div>
+                <div class="metric-cell-val">${intervaloAtual} min</div>
+              </div>
+              <div class="metric-cell">
+                <div class="metric-cell-label">Frequência</div>
+                <div class="metric-cell-val">${trensHoraAtual} /h</div>
+              </div>
+              <div class="metric-cell">
+                <div class="metric-cell-label">Lotação</div>
+                <div class="metric-cell-val" style="color: ${lotacaoAtual > 100 ? 'var(--status-red-text)' : 'inherit'}">${lotacaoAtual}%</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Seta Central -->
+          <div class="sim-arrow-col">
+            <span>Redistribuir frota</span>
+            <svg width="36" height="24" viewBox="0 0 36 24" fill="none" stroke="currentColor" stroke-width="2.4">
+              <line x1="2" y1="12" x2="30" y2="12"></line>
+              <polyline points="23 5 30 12 23 19"></polyline>
+            </svg>
+            <div class="delta-pill">${reducaoPP <= 0 ? `${reducaoPP} p.p.` : `+${reducaoPP} p.p.`}</div>
+          </div>
+
+          <!-- Cenário Otimizado -->
+          <div class="scenario-box optimized">
+            <div class="scenario-tag">
+              <span style="color: var(--brand-blue);">Cenário otimizado (frota atual)</span>
+              <span class="badge ${!frotaSuficiente ? 'badge-red' : (lotacaoNova <= 100 ? 'badge-green' : 'badge-amber')}">
+                ${!frotaSuficiente ? 'Frota insuficiente' : (lotacaoNova <= 100 ? 'Meta atingida (≤ 100%)' : 'Atenção')}
+              </span>
+            </div>
+            <div style="font-size: 15px; font-weight: 600; color: var(--text-primary);">
+              Redistribuição entre vale e horário de pico
+            </div>
+            <div class="scenario-metrics-grid">
+              <div class="metric-cell">
+                <div class="metric-cell-label">Novo intervalo</div>
+                <div class="metric-cell-val" style="color: var(--brand-blue);">${novoIntervalo} min</div>
+              </div>
+              <div class="metric-cell">
+                <div class="metric-cell-label">Frequência</div>
+                <div class="metric-cell-val">${trensHoraNovo} /h</div>
+              </div>
+              <div class="metric-cell">
+                <div class="metric-cell-label">Lotação prevista</div>
+                <div class="metric-cell-val" style="color: ${lotacaoNova <= 100 ? 'var(--status-green-text)' : 'var(--status-amber-text)'}">${lotacaoNova}%</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="slider-controls-grid">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Testar intervalo entre trens no pico</div>
+              <span class="badge badge-gray">Sem compra de novos trens</span>
+            </div>
+            <p style="font-size: 13px; color: var(--text-secondary);">
+              Arraste para testar o intervalo entre composições e veja o impacto imediato na lotação e na necessidade de trens.
+            </p>
+            <div class="range-wrapper">
+              <input type="range" min="4" max="10" step="1" value="${state.targetHeadway}" oninput="updateHeadwaySlider(this.value)" />
+              <div class="range-ticks">
+                <span>4 min (15/h)</span>
+                <span>5 min (12/h)</span>
+                <span>6 min (10/h)</span>
+                <span>7 min (8,5/h)</span>
+                <span>8 min (7,5/h)</span>
+                <span>10 min (6/h)</span>
+              </div>
+            </div>
+            ${!frotaSuficiente ? `
+              <div style="margin-top: 12px; padding: 10px 12px; border-radius: 8px; background: var(--status-red-bg); color: var(--status-red-text); font-size: 13px; font-weight: 600;">
+                Bloqueio físico: intervalo de ${novoIntervalo} min exige ${trensNecessariosNoCircuito} trens simultâneos, mas apenas ${cfg.frotaDisponivel} estão disponíveis. Aumente o intervalo para 5 ou 6 min.
+              </div>
+            ` : `
+              <div style="margin-top: 12px; padding: 10px 12px; border-radius: 8px; background: var(--status-green-bg); color: var(--status-green-text); font-size: 13px; font-weight: 600;">
+                Viável com a frota atual: utiliza ${trensNecessariosNoCircuito} dos ${cfg.frotaDisponivel} trens disponíveis (folga de ${cfg.frotaDisponivel - trensNecessariosNoCircuito} trem reserva).
+              </div>
+            `}
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Restrições operacionais reais</div>
+              <span class="badge badge-gray">Tempo real</span>
+            </div>
+            <div class="constraint-list">
+              <div class="constraint-row">
+                <span>Frota total da ${cfg.nome}</span>
+                <strong>${cfg.frotaTotal} trens</strong>
+              </div>
+              <div class="constraint-row">
+                <span>Trens disponíveis (fora da oficina)</span>
+                <strong style="color: var(--status-green-text);">${cfg.frotaDisponivel} trens (${cfg.frotaManutencao} em manutenção)</strong>
+              </div>
+              <div class="constraint-row">
+                <span>Tempo de volta completa (ciclo)</span>
+                <strong>${cfg.voltaCompletaMin} minutos</strong>
+              </div>
+              <div class="constraint-row">
+                <span>Trens exigidos nesta simulação</span>
+                <strong style="color: ${frotaSuficiente ? 'var(--text-primary)' : 'var(--status-red-text)'};">${trensNecessariosNoCircuito} trens</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function updateHeadwaySlider(val) {
+      state.targetHeadway = Number(val);
+      render();
+    }
+
+    function confirmSendGrade() {
+      const cfg = lineConfigs[state.linha];
+      const trensHoraNovo = Math.round(60 / state.targetHeadway);
+      openModal({
+        title: `Aplicar nova grade para ${cfg.nome}, 07h–09h?`,
+        body: 'O Centro de Controle Operacional (CCO) receberá os novos intervalos e a redistribuição entre horários de vale e pico.',
+        diffHtml: `
+          <strong>O que muda na operação:</strong><br>
+          • Intervalo no pico: <strong>${cfg.intervaloAtual} min → ${state.targetHeadway} min</strong><br>
+          • Oferta por hora: <strong>${Math.round(60 / cfg.intervaloAtual)} metrôs/h → ${trensHoraNovo} metrôs/h</strong><br>
+          • Próximo passo automático: validar se a via e os trens aguentam essa frequência.
+        `,
+        confirmLabel: 'Confirmar e enviar ao CCO',
+        onConfirm: () => {
+          const now = new Date();
+          const hh = String(now.getHours()).padStart(2, '0');
+          const mm = String(now.getMinutes()).padStart(2, '0');
+          state.gradeEnviada = true;
+          state.gradeEnviadaHora = `${hh}:${mm}`;
+          state.kpis.pontualidade = 92;
+          state.kpis.satisfacao = 81;
+          showToast(`Nova grade enviada às ${state.gradeEnviadaHora}. Avançando para checagem de manutenção.`);
+          navigateTo('manutencao');
+        }
+      });
+    }
+
+    // TELA 3: MANUTENÇÃO PREVENTIVA PRIORIZADA
+    function renderManutencao() {
+      const selectedItem = priorityQueue.find(p => p.id === state.selectedPriorityId) || priorityQueue[0];
+      const isItemScheduled = state.osAgendadas.includes(selectedItem.id);
+
+      // Verifica factibilidade das peças
+      const estoqueOk = (selectedItem.estoqueAtual >= selectedItem.estoqueNecessario) || state.pecaSolicitada;
+
+      const listHtml = priorityQueue.map(item => {
+        const scheduled = state.osAgendadas.includes(item.id);
+        return `
+          <div class="priority-item ${item.id === selectedItem.id ? 'selected' : ''}"
+               onclick="selectPriorityItem('${item.id}')">
+            <div class="priority-top">
+              <div class="priority-rank">${item.rank}</div>
+              <span class="badge ${scheduled ? 'badge-gray' : item.riscoClass}">
+                ${scheduled ? 'OS Agendada' : item.riscoLabel}
+              </span>
+            </div>
+            <div class="priority-impact">${item.impacto}</div>
+            <div class="priority-reason">
+              <strong>Por que está nesta posição:</strong> ${item.motivo}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const tableRowsHtml = inspecoesTabela.map(row => `
+        <tr>
+          <td><strong>${row.os}</strong></td>
+          <td>${row.ativo}</td>
+          <td>${row.tipo}</td>
+          <td>${row.janela}</td>
+          <td>${row.equipe}</td>
+          <td><span class="badge ${row.badge}">${row.status}</span></td>
+        </tr>
+      `).join('');
+
+      return `
+        ${renderStepper()}
+        <div class="screen-header">
+          <div>
+            <div class="screen-eyebrow">Tela 3 · Manutenção preventiva priorizada</div>
+            <h1 class="screen-title">A frota e a via vão aguentar essa grade?</h1>
+            <p class="screen-subtitle">Priorize o que mais paralisa trens com base nos padrões reais de falha e gere a Ordem de Serviço.</p>
+          </div>
+          ${state.gradeEnviada ? `<span class="badge badge-green">Grade CCO enviada às ${state.gradeEnviadaHora}</span>` : ''}
+        </div>
+
+        <div class="maint-grid" style="margin-bottom: 24px;">
+          <!-- Esquerda: Lista de Criticidade -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Fila de criticidade (ordenada por risco e passageiros)</div>
+              <span class="badge badge-gray">Fonte: Falhas</span>
+            </div>
+            <div class="priority-list">
+              ${listHtml}
+            </div>
+          </div>
+
+          <!-- Direita: Checklist de Factibilidade -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Checklist automático de factibilidade</div>
+              <span class="badge ${estoqueOk ? 'badge-green' : 'badge-red'}">
+                ${estoqueOk ? 'Pronto para agendar' : 'Pendência de material'}
+              </span>
+            </div>
+            <p style="font-size: 13px; color: var(--text-secondary);">
+              Item selecionado: <strong>${selectedItem.rank}</strong>. O sistema verificou estoque, janela noturna e equipe automaticamente.
+            </p>
+
+            <div class="checklist-group">
+              <!-- Item 1: Peças -->
+              <div class="check-row ${!estoqueOk ? 'missing' : ''}">
+                <div>
+                  <div class="check-title">
+                    ${estoqueOk ? '✓ Peças em estoque garantidas' : '✕ Falta peça no almoxarifado'}
+                  </div>
+                  <div class="check-desc">
+                    ${selectedItem.pecaNome}:
+                    ${state.pecaSolicitada && selectedItem.estoqueAtual < selectedItem.estoqueNecessario
+                      ? `<strong>Requisição emergencial emitida (6 unidades reservadas).</strong>`
+                      : `estoque <strong>${selectedItem.estoqueAtual}</strong>, necessário <strong>${selectedItem.estoqueNecessario}</strong>.`}
+                  </div>
+                </div>
+                ${!estoqueOk ? `
+                  <button class="btn-secondary" onclick="solicitarPeca()">Solicitar peça</button>
+                ` : `<span class="badge badge-green">OK</span>`}
+              </div>
+
+              <!-- Item 2: Janela -->
+              <div class="check-row">
+                <div>
+                  <div class="check-title">✓ Janela noturna disponível</div>
+                  <div class="check-desc">${selectedItem.janela} · Sem impacto na operação comercial.</div>
+                </div>
+                <span class="badge badge-green">OK</span>
+              </div>
+
+              <!-- Item 3: Equipe -->
+              <div class="check-row">
+                <div>
+                  <div class="check-title">✓ Equipe técnica alocada</div>
+                  <div class="check-desc">${selectedItem.equipe} · Turno confirmado.</div>
+                </div>
+                <span class="badge badge-green">OK</span>
+              </div>
+            </div>
+
+            ${!estoqueOk ? `
+              <div style="margin-top: 14px; font-size: 13px; color: var(--status-red-text); font-weight: 600;">
+                O agendamento está bloqueado até solicitar as 4 unidades faltantes de ${selectedItem.pecaNome}.
+              </div>
+            ` : ''}
+
+            ${isItemScheduled ? `
+              <div style="margin-top: 14px; padding: 12px; border-radius: 8px; background: var(--status-green-bg); color: var(--status-green-text); font-size: 13px; font-weight: 600;">
+                ✓ Ordem de Serviço gerada com sucesso! A equipe e o almoxarifado já foram notificados.
+              </div>
+            ` : ''}
+          </div>
+        </div>
+
+        <!-- Tabela de acompanhamento -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Acompanhamento de Ordens de Serviço (OS)</div>
+            <span class="badge badge-gray">Atualizado em tempo real</span>
+          </div>
+          <div style="overflow-x: auto;">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Ordem</th>
+                  <th>Ativo / Trecho</th>
+                  <th>Tipo</th>
+                  <th>Janela</th>
+                  <th>Equipe</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${tableRowsHtml}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function selectPriorityItem(id) {
+      state.selectedPriorityId = id;
+      render();
+    }
+
+    function solicitarPeca() {
+      state.pecaSolicitada = true;
+      showToast('Requisição de 4 isoladores poliméricos enviada ao almoxarifado central.');
+      render();
+    }
+
+    function confirmScheduleOS() {
+      const selectedItem = priorityQueue.find(p => p.id === state.selectedPriorityId) || priorityQueue[0];
+      openModal({
+        title: 'Gerar Ordem de Serviço preventiva?',
+        body: 'O sistema emitirá a OS com reserva de peças, bloqueio de janela noturna e escala da equipe.',
+        diffHtml: `
+          <strong>Resumo da Ordem de Serviço:</strong><br>
+          • Ativo: <strong>${selectedItem.rank}</strong><br>
+          • Janela: <strong>${selectedItem.janela}</strong><br>
+          • Equipe: <strong>${selectedItem.equipe}</strong><br>
+          • Impacto nos indicadores: <strong>Disponibilidade 86% → 93%</strong> · <strong>Prazo preventivo 82% → 94%</strong>
+        `,
+        confirmLabel: 'Agendar manutenção preventiva',
+        onConfirm: () => {
+          if (!state.osAgendadas.includes(selectedItem.id)) {
+            state.osAgendadas.push(selectedItem.id);
+          }
+          state.kpis.disponibilidade = 93;
+          state.kpis.prazoPreventivo = 94;
+          inspecoesTabela[0].status = 'Agendada (Hoje 00h30)';
+          inspecoesTabela[0].badge = 'badge-green';
+          document.getElementById('nav-badge-manut').textContent = 'Agendada';
+          document.getElementById('nav-badge-manut').className = 'nav-badge ok';
+          showToast('Ordem de Serviço OS-2026-084 agendada! Indicadores atualizados.');
+          render();
+        }
+      });
+    }
+
+    // TELA METAS (PLACAR DO SISTEMA)
+    function renderMetas() {
+      return `
+        <div class="screen-header">
+          <div>
+            <div class="screen-eyebrow">Placar operacional · Metas</div>
+            <h1 class="screen-title">Indicadores de desempenho da operação</h1>
+            <p class="screen-subtitle">Os mesmos indicadores acompanhados no rodapé da manutenção refletem o resultado das grades e preventivas executadas.</p>
+          </div>
+          <button class="btn-primary" onclick="navigateTo('demanda', 'raiox')">Ir para Raio-X da operação →</button>
+        </div>
+
+        <div class="kpi-4-grid">
+          <div class="kpi-card-big">
+            <div class="kpi-card-label">Disponibilidade da frota</div>
+            <div class="kpi-card-number">${state.kpis.disponibilidade}%</div>
+            <span class="badge ${state.kpis.disponibilidade >= 90 ? 'badge-green' : 'badge-amber'}">
+              ${state.kpis.disponibilidade >= 90 ? 'No prazo · Meta 90%' : 'Atenção · Meta 90%'}
+            </span>
+          </div>
+
+          <div class="kpi-card-big">
+            <div class="kpi-card-label">Pontualidade das viagens</div>
+            <div class="kpi-card-number">${state.kpis.pontualidade}%</div>
+            <span class="badge ${state.kpis.pontualidade >= 90 ? 'badge-green' : 'badge-amber'}">
+              ${state.kpis.pontualidade >= 90 ? 'No prazo · Meta 90%' : 'Atenção · Meta 90%'}
+            </span>
+          </div>
+
+          <div class="kpi-card-big">
+            <div class="kpi-card-label">Manutenção no prazo</div>
+            <div class="kpi-card-number">${state.kpis.prazoPreventivo}%</div>
+            <span class="badge ${state.kpis.prazoPreventivo >= 90 ? 'badge-green' : 'badge-amber'}">
+              ${state.kpis.prazoPreventivo >= 90 ? 'No prazo · Meta 90%' : 'Atenção · Meta 90%'}
+            </span>
+          </div>
+
+          <div class="kpi-card-big">
+            <div class="kpi-card-label">Satisfação / Conforto</div>
+            <div class="kpi-card-number">${state.kpis.satisfacao}%</div>
+            <span class="badge ${state.kpis.satisfacao >= 80 ? 'badge-green' : 'badge-red'}">
+              ${state.kpis.satisfacao >= 80 ? 'No prazo · Meta 80%' : 'Crítico · Superlotação'}
+            </span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Como o ciclo fechado melhora o placar</div>
+          </div>
+          <p style="font-size: 14px; color: var(--text-secondary); line-height: 1.6;">
+            1. Ao detectar lotação acima de 110% na aba <strong>Demanda</strong> e enviar a grade otimizada ao CCO, a <strong>Pontualidade</strong> e o <strong>Conforto</strong> sobem.<br>
+            2. Ao agendar a manutenção preventiva priorizada na aba <strong>Manutenção</strong>, a <strong>Disponibilidade da frota</strong> e o <strong>Prazo preventivo</strong> atingem a meta verde.
+          </p>
+        </div>
+      `;
+    }
+
+    // TELA FALHAS (FONTE DE DADOS DA TELA 3)
+    function renderFalhas() {
+      const rows = falhasPadroes.map(f => `
+        <tr>
+          <td><strong>${f.padrao}</strong></td>
+          <td>${f.local}</td>
+          <td>${f.ocorrencias}</td>
+          <td>${f.passageiros}</td>
+          <td><span class="badge ${f.badgeClass}">${f.status}</span></td>
+        </tr>
+      `).join('');
+
+      return `
+        <div class="screen-header">
+          <div>
+            <div class="screen-eyebrow">Diagnóstico recorrente · Falhas</div>
+            <h1 class="screen-title">Padrões identificados na operação</h1>
+            <p class="screen-subtitle">Estes padrões alimentam automaticamente a fila de criticidade da manutenção preventiva.</p>
+          </div>
+          <button class="btn-primary" onclick="navigateTo('manutencao')">Abrir fila priorizada na Manutenção →</button>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Falhas recorrentes nos últimos 30 dias</div>
+            <span class="badge badge-gray">Sincronizado com Manutenção</span>
+          </div>
+          <div style="overflow-x: auto;">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Padrão identificado</th>
+                  <th>Trecho / Frota</th>
+                  <th>Recorrência</th>
+                  <th>Impacto nos passageiros</th>
+                  <th>Ação no sistema</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${rows}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================
+    // RODAPÉ FIXO CONTEXTUAL (UMA TELA, UM BOTÃO AZUL)
+    // =========================================================
+    function renderFooter() {
+      const kpisHtml = `
+        <div class="footer-kpi-item">
+          <span class="footer-kpi-label">Pontualidade</span>
+          <span class="footer-kpi-value">${state.kpis.pontualidade}%</span>
+        </div>
+        <div class="footer-kpi-item">
+          <span class="footer-kpi-label">Disponibilidade</span>
+          <span class="footer-kpi-value">${state.kpis.disponibilidade}%</span>
+        </div>
+        <div class="footer-kpi-item">
+          <span class="footer-kpi-label">Prazo preventivo</span>
+          <span class="footer-kpi-value">${state.kpis.prazoPreventivo}%</span>
+        </div>
+      `;
+      document.getElementById('footer-kpis').innerHTML = kpisHtml;
+
+      const btn = document.getElementById('footer-primary-btn');
+      const hint = document.getElementById('footer-hint');
+      btn.disabled = false;
+
+      if (state.activeTab === 'demanda' && state.demandaSubView === 'raiox') {
+        hint.textContent = 'Próximo passo: testar ajuste de intervalo com a frota atual';
+        btn.textContent = 'Simular redistribuição de frota →';
+        btn.onclick = () => navigateTo('demanda', 'simulacao');
+      } else if (state.activeTab === 'demanda' && state.demandaSubView === 'simulacao') {
+        const cfg = lineConfigs[state.linha];
+        const trensNecessarios = Math.ceil(cfg.voltaCompletaMin / state.targetHeadway);
+        const viavel = trensNecessarios <= cfg.frotaDisponivel;
+        btn.disabled = !viavel;
+        hint.textContent = viavel
+          ? 'Envia os novos intervalos direto para o painel do CCO'
+          : 'Ajuste o intervalo para caber nos trens disponíveis';
+        btn.textContent = state.gradeEnviada
+          ? `Reenviar grade ao CCO (${state.targetHeadway} min)`
+          : 'Enviar nova grade de horários dos metrôs ao CCO';
+        btn.onclick = confirmSendGrade;
+      } else if (state.activeTab === 'manutencao') {
+        const selectedItem = priorityQueue.find(p => p.id === state.selectedPriorityId) || priorityQueue[0];
+        const estoqueOk = (selectedItem.estoqueAtual >= selectedItem.estoqueNecessario) || state.pecaSolicitada;
+        const alreadyDone = state.osAgendadas.includes(selectedItem.id);
+        btn.disabled = !estoqueOk || alreadyDone;
+        hint.textContent = !estoqueOk
+          ? 'Bloqueado: solicite as peças faltantes no checklist acima'
+          : (alreadyDone ? 'Ordem de Serviço já emitida para este item' : 'Gera a OS com data, equipe e reserva de peças');
+        btn.textContent = alreadyDone
+          ? 'Manutenção preventiva agendada ✓'
+          : 'Agendar manutenção preventiva';
+        btn.onclick = confirmScheduleOS;
+      } else if (state.activeTab === 'metas') {
+        hint.textContent = 'Inicie o fluxo verificando os horários de pico';
+        btn.textContent = 'Ir para Raio-X da operação →';
+        btn.onclick = () => navigateTo('demanda', 'raiox');
+      } else if (state.activeTab === 'falhas') {
+        hint.textContent = 'Trate os padrões críticos antes que parem a linha';
+        btn.textContent = 'Priorizar na Manutenção →';
+        btn.onclick = () => navigateTo('manutencao');
+      }
+    }
+
+    // =========================================================
+    // RENDER PRINCIPAL
+    // =========================================================
+    function render() {
+      const container = document.getElementById('main-content');
+      if (state.activeTab === 'demanda') {
+        container.innerHTML = state.demandaSubView === 'raiox'
+          ? renderRaioX()
+          : renderSimulacao();
+      } else if (state.activeTab === 'manutencao') {
+        container.innerHTML = renderManutencao();
+      } else if (state.activeTab === 'metas') {
+        container.innerHTML = renderMetas();
+      } else if (state.activeTab === 'falhas') {
+        container.innerHTML = renderFalhas();
+      }
+      renderFooter();
+    }
+
+    // Inicializa
+    render();
+  </script>
+</body>
+</html>
