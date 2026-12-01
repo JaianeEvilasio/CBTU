@@ -49,7 +49,6 @@
 
   <!-- ÁREA PRINCIPAL -->
   <div class="main-wrapper">
-    <!-- BARRA DE FILTROS FIXA -->
     <header class="topbar">
       <div class="filter-group">
         <select id="filter-linha" class="control-select" onchange="handleFilterChange()">
@@ -72,7 +71,6 @@
       </div>
     </header>
 
-    <!-- CONTEÚDO DA TELA -->
     <main class="content-area" id="main-content"></main>
   </div>
 
@@ -98,11 +96,912 @@
     </div>
   </div>
 
-  <script src="js/dados.js"></script>
-  <script src="js/tela-raiox.js"></script>
-  <script src="js/tela-simulacao.js"></script>
-  <script src="js/tela-manutencao.js"></script>
-  <script src="js/telas-apoio.js"></script>
-  <script src="js/app.js"></script>
+  <script>
+    // =========================================================
+    // 1. DADOS E ESTADO DO SISTEMA
+    // =========================================================
+    const state = {
+      activeTab: 'demanda',
+      demandaSubView: 'raiox',
+      linha: 'sul',
+      faixa: '07h-08h',
+      darkMode: false,
+
+      targetHeadway: 6,
+      gradeEnviada: false,
+      gradeEnviadaHora: null,
+
+      selectedPriorityId: 'rede-aerea-sul',
+      osAgendadas: [],
+
+      kpis: {
+        disponibilidade: 86,
+        pontualidade: 88,
+        prazoPreventivo: 82,
+        satisfacao: 74
+      }
+    };
+
+    const lineConfigs = {
+      sul: {
+        nome: 'Linha Sul',
+        frotaTotal: 14,
+        frotaDisponivel: 12,
+        voltaCompletaMin: 60,
+        capacidadePorTrem: 1000,
+        intervaloAtual: 10,
+        horas: [
+          { faixa: '06h-07h', label: '06h', entradas: 5400, trensHora: 6, estacaoCheia: 'Cajueiro Seco' },
+          { faixa: '07h-08h', label: '07h', entradas: 8100, trensHora: 6, estacaoCheia: 'Joana Bezerra' },
+          { faixa: '08h-09h', label: '08h', entradas: 6300, trensHora: 6, estacaoCheia: 'Central' },
+          { faixa: '09h-10h', label: '09h', entradas: 4200, trensHora: 5, estacaoCheia: 'Aeroporto' },
+          { faixa: '12h-13h', label: '12h', entradas: 3900, trensHora: 5, estacaoCheia: 'Central' },
+          { faixa: '17h-18h', label: '17h', entradas: 6400, trensHora: 6, estacaoCheia: 'Central' },
+          { faixa: '18h-19h', label: '18h', entradas: 5800, trensHora: 6, estacaoCheia: 'Joana Bezerra' }
+        ]
+      },
+      centro: {
+        nome: 'Linha Centro',
+        frotaTotal: 18,
+        frotaDisponivel: 16,
+        voltaCompletaMin: 64,
+        capacidadePorTrem: 1050,
+        intervaloAtual: 8,
+        horas: [
+          { faixa: '06h-07h', label: '06h', entradas: 6200, trensHora: 7, estacaoCheia: 'Camaragibe' },
+          { faixa: '07h-08h', label: '07h', entradas: 8600, trensHora: 7, estacaoCheia: 'Joana Bezerra' },
+          { faixa: '08h-09h', label: '08h', entradas: 7000, trensHora: 7, estacaoCheia: 'Central' },
+          { faixa: '09h-10h', label: '09h', entradas: 4800, trensHora: 6, estacaoCheia: 'Afogados' },
+          { faixa: '12h-13h', label: '12h', entradas: 4500, trensHora: 6, estacaoCheia: 'Central' },
+          { faixa: '17h-18h', label: '17h', entradas: 7200, trensHora: 7, estacaoCheia: 'Central' },
+          { faixa: '18h-19h', label: '18h', entradas: 6500, trensHora: 7, estacaoCheia: 'Jaboatão' }
+        ]
+      }
+    };
+
+    // Ocorrências brutas registradas pelos operadores (o sistema agrupa e detecta padrões sozinho)
+    const ocorrenciasBrutas = [
+      { id: 1, data: 'Hoje · 07:42', sistema: 'Rede aérea', local: 'Linha Sul · Setor Sul', sintoma: 'Desarme por aquecimento de isolador', passageiros: 3400 },
+      { id: 2, data: 'Ontem · 08:10', sistema: 'Rede aérea', local: 'Linha Sul · Setor Sul', sintoma: 'Queda de tensão no trecho', passageiros: 3100 },
+      { id: 3, data: '28/11 · 07:55', sistema: 'Rede aérea', local: 'Linha Sul · Setor Sul', sintoma: 'Aquecimento no isolador de seção', passageiros: 2900 },
+      { id: 4, data: '25/11 · 17:30', sistema: 'Rede aérea', local: 'Linha Sul · Setor Sul', sintoma: 'Arco elétrico no isolador', passageiros: 3000 },
+      { id: 5, data: 'Hoje · 06:50', sistema: 'Tração · Metrô 08', local: 'Frota Elétrica', sintoma: 'Alerta de temperatura no inversor', passageiros: 1800 },
+      { id: 6, data: '29/11 · 18:15', sistema: 'Tração · Metrô 08', local: 'Frota Elétrica', sintoma: 'Perda momentânea de potência', passageiros: 2100 },
+      { id: 7, data: '27/11 · 09:20', sistema: 'Circuito de via', local: 'Estação Joana Bezerra', sintoma: 'Retenção na chave AMV', passageiros: 1200 }
+    ];
+
+    // Fila de manutenção (cada item pode ter múltiplas pendências/peças faltantes cadastradas)
+    const priorityQueue = [
+      {
+        id: 'rede-aerea-sul',
+        rank: '1º Rede aérea · Setor Sul',
+        riscoLabel: 'Crítico',
+        riscoClass: 'badge-red',
+        impacto: '4 ocorrências em 30 dias · 12.400 passageiros afetados',
+        motivo: 'Padrão detectado automaticamente: recorrência no pico da manhã.',
+        janela: 'Hoje · 00h30 às 04h00',
+        janelaOk: true,
+        equipe: 'Equipe Rede Aérea B',
+        equipeOk: true,
+        pendencias: [
+          { id: 'p1', descricao: 'Isolador de rede aérea (estoque 2, necessário 6)', tipo: 'Peça faltando', resolvida: false }
+        ]
+      },
+      {
+        id: 'tracao-metro-08',
+        rank: '2º Tração · Metrô 08',
+        riscoLabel: 'Atenção',
+        riscoClass: 'badge-amber',
+        impacto: '2 ocorrências recentes · 3.900 passageiros afetados',
+        motivo: 'Padrão detectado automaticamente: falha térmica no inversor.',
+        janela: 'Amanhã · 00h30 às 04h00',
+        janelaOk: true,
+        equipe: 'Equipe Tração A',
+        equipeOk: true,
+        pendencias: []
+      },
+      {
+        id: 'sinalizacao-jb',
+        rank: '3º Circuito de via · Joana Bezerra',
+        riscoLabel: 'Monitorado',
+        riscoClass: 'badge-green',
+        impacto: '1 ocorrência · 1.200 passageiros afetados',
+        motivo: 'Ponto de cruzamento crítico para intervalo de 6 min.',
+        janela: 'Quinta · 01h00 às 03h30',
+        janelaOk: true,
+        equipe: 'Equipe Sinalização C',
+        equipeOk: true,
+        pendencias: []
+      }
+    ];
+
+    // =========================================================
+    // 2. TELA 1: RAIO-X DA OPERAÇÃO (SEM BOTÃO DUPLICADO)
+    // =========================================================
+    function renderRaioX() {
+      const cfg = lineConfigs[state.linha];
+      const hours = getComputedHours();
+      const maxVal = Math.max(...hours.map(h => Math.max(h.entradas, h.capacidade))) * 1.15;
+
+      const criticalHours = hours.filter(h => h.lotacao > 110);
+      const worst = criticalHours.sort((a, b) => b.lotacao - a.lotacao)[0];
+
+      const navDot = document.getElementById('nav-dot-demanda');
+      if (navDot) navDot.className = worst ? 'nav-dot' : 'nav-dot ok';
+
+      const refCap = hours[1].capacidade;
+      const capBottomPct = Math.round((refCap / maxVal) * 100);
+
+      const colsHtml = hours.map(h => {
+        const heightPct = Math.min(100, Math.round((h.entradas / maxVal) * 100));
+        const isCritical = h.lotacao > 110;
+        return `
+          <div class="v-col ${isCritical ? 'critical' : ''}"
+               onclick="selectHour('${h.faixa}')"
+               onmousemove="showBarTooltip(event, '${h.faixa}', ${h.entradas}, ${h.capacidade}, ${h.lotacao}, '${h.estacaoCheia}')"
+               onmouseleave="hideBarTooltip()">
+            <div class="v-bar-pct">${h.lotacao}%</div>
+            <div class="v-bar" style="height: ${heightPct}%"></div>
+          </div>
+        `;
+      }).join('');
+
+      const labelsHtml = hours.map(h => `
+        <div class="v-label-box">
+          <div class="v-hour">${h.label}</div>
+          <div class="v-freq">${h.trensHoraEfetivo} metrôs/h</div>
+        </div>
+      `).join('');
+
+      const alertHtml = worst ? `
+        <div class="alert-card">
+          <div>
+            <div class="alert-label">Ponto crítico detectado</div>
+            <div class="alert-main">${cfg.nome} (${worst.faixa})</div>
+            <div class="alert-sub">Lotação ${worst.lotacao}% · Intervalo atual: ${Math.round(60 / worst.trensHoraEfetivo)} min</div>
+          </div>
+          <div class="alert-hint">
+            Estação mais cheia: <strong>${worst.estacaoCheia}</strong>.<br>
+            Use o botão azul no rodapé para simular o ajuste de frota.
+          </div>
+        </div>
+      ` : `
+        <div class="alert-card ok">
+          <div>
+            <div class="alert-label">Operação normal</div>
+            <div class="alert-main">Nenhum ponto crítico agora</div>
+            <div class="alert-sub">Lotação dentro da capacidade em todos os horários</div>
+          </div>
+          <div class="alert-hint">
+            Todas as faixas operam abaixo do limite de alerta de 110%.
+          </div>
+        </div>
+      `;
+
+      return `
+        <div class="screen-header">
+          <div>
+            <h1 class="screen-title">Onde e quando falta trem?</h1>
+            <p class="screen-subtitle">Raio-X da operação · Entradas nas catracas por faixa horária</p>
+          </div>
+          ${state.gradeEnviada ? `<span class="badge badge-green">Grade enviada às ${state.gradeEnviadaHora}</span>` : ''}
+        </div>
+
+        <div class="raiox-layout">
+          <div class="card">
+            <div class="chart-top-bar">
+              <span class="card-title">Entradas nas catracas × Capacidade</span>
+              <div class="chart-legend">
+                <span><i class="legend-dot" style="background: var(--bar-gray)"></i>Normal</span>
+                <span><i class="legend-dot" style="background: var(--brand-blue)"></i>Acima de 110%</span>
+              </div>
+            </div>
+
+            <div class="v-chart-area">
+              <div class="capacity-dashed-line" style="bottom: ${capBottomPct}%">
+                <span class="capacity-tag">Capacidade instalada</span>
+              </div>
+              ${colsHtml}
+            </div>
+            <div class="v-col-footer">${labelsHtml}</div>
+          </div>
+
+          ${alertHtml}
+        </div>
+      `;
+    }
+
+    function selectHour(faixa) {
+      state.faixa = faixa;
+      document.getElementById('filter-faixa').value = faixa;
+      render();
+    }
+
+    function showBarTooltip(e, faixa, entradas, capacidade, lotacao, estacaoCheia) {
+      const tip = document.getElementById('chart-tooltip');
+      tip.innerHTML = `
+        <strong>${faixa}</strong> · Lotação <strong>${lotacao}%</strong><br>
+        Demanda: ${entradas.toLocaleString('pt-BR')} · Capacidade: ${capacidade.toLocaleString('pt-BR')}<br>
+        Estação mais cheia: ${estacaoCheia}
+      `;
+      tip.style.display = 'block';
+      tip.style.left = `${e.clientX + 12}px`;
+      tip.style.top = `${e.clientY - 20}px`;
+    }
+
+    function hideBarTooltip() {
+      document.getElementById('chart-tooltip').style.display = 'none';
+    }
+
+    // =========================================================
+    // 3. TELA 2: SIMULAÇÃO DE OFERTA NOS PICOS
+    // =========================================================
+    function renderSimulacao() {
+      const cfg = lineConfigs[state.linha];
+      const baseHour = cfg.horas.find(h => h.faixa === state.faixa) || cfg.horas[1];
+
+      const trensAtual = baseHour.trensHora;
+      const intAtual = Math.round(60 / trensAtual);
+      const lotAtual = Math.round((baseHour.entradas / (trensAtual * cfg.capacidadePorTrem)) * 100);
+
+      const intNovo = state.targetHeadway;
+      const trensNovo = Math.round(60 / intNovo);
+      const trensNecessarios = Math.ceil(cfg.voltaCompletaMin / intNovo);
+      const viavel = trensNecessarios <= cfg.frotaDisponivel;
+      const lotNova = Math.round((baseHour.entradas / (trensNovo * cfg.capacidadePorTrem)) * 100);
+      const diff = lotNova - lotAtual;
+
+      return `
+        <div class="screen-header">
+          <div>
+            <h1 class="screen-title">Dá para resolver sem comprar metrô?</h1>
+            <p class="screen-subtitle">Ajuste de oferta nos picos · ${cfg.nome} (${state.faixa})</p>
+          </div>
+          <button class="btn-secondary" onclick="navigateTo('demanda', 'raiox')">← Voltar</button>
+        </div>
+
+        <div class="sim-grid">
+          <div class="sim-card">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span class="card-title">Cenário atual</span>
+              <span class="badge ${lotAtual > 100 ? 'badge-red' : 'badge-green'}">${lotAtual > 100 ? 'Crítico' : 'OK'}</span>
+            </div>
+            <div class="sim-stats">
+              <div class="stat-box"><div class="stat-label">Intervalo</div><div class="stat-value">${intAtual} min</div></div>
+              <div class="stat-box"><div class="stat-label">Metrôs/h</div><div class="stat-value">${trensAtual}</div></div>
+              <div class="stat-box"><div class="stat-label">Lotação</div><div class="stat-value">${lotAtual}%</div></div>
+            </div>
+          </div>
+
+          <div class="sim-center">
+            <div style="font-size:12px; font-weight:600; color:var(--brand-blue);">Redistribuir frota →</div>
+            <div class="delta-badge">${diff} p.p.</div>
+          </div>
+
+          <div class="sim-card highlight">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span class="card-title" style="color:var(--brand-blue);">Cenário otimizado</span>
+              <span class="badge ${!viavel ? 'badge-red' : 'badge-green'}">${!viavel ? 'Frota insuficiente' : 'Frota atual'}</span>
+            </div>
+            <div class="sim-stats">
+              <div class="stat-box"><div class="stat-label">Intervalo</div><div class="stat-value" style="color:var(--brand-blue);">${intNovo} min</div></div>
+              <div class="stat-box"><div class="stat-label">Metrôs/h</div><div class="stat-value">${trensNovo}</div></div>
+              <div class="stat-box"><div class="stat-label">Lotação</div><div class="stat-value">${lotNova}%</div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sim-bottom">
+          <div class="card">
+            <div class="card-title">Simular intervalo entre trens</div>
+            <input type="range" min="4" max="10" step="1" value="${state.targetHeadway}" oninput="updateHeadway(this.value)" />
+            <div class="ticks">
+              <span>4 min</span><span>5 min</span><span>6 min</span><span>7 min</span><span>8 min</span><span>10 min</span>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">Restrições da frota</div>
+            <div class="info-list">
+              <div class="info-row"><span>Frota total / disponível</span><strong>${cfg.frotaTotal} / ${cfg.frotaDisponivel} trens</strong></div>
+              <div class="info-row"><span>Volta completa</span><strong>${cfg.voltaCompletaMin} min</strong></div>
+              <div class="info-row"><span>Trens usados na grade</span><strong>${trensNecessarios} trens</strong></div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function updateHeadway(val) {
+      state.targetHeadway = Number(val);
+      render();
+    }
+
+    function confirmSendGrade() {
+      const cfg = lineConfigs[state.linha];
+      openModal({
+        title: `Aplicar nova grade para ${cfg.nome}, 07h–09h?`,
+        body: 'O CCO passará a operar com os novos intervalos redistribuídos.',
+        dynamicHtml: `<div class="diff-box">Intervalo no pico: <strong>${cfg.intervaloAtual} min → ${state.targetHeadway} min</strong></div>`,
+        confirmLabel: 'Enviar ao CCO',
+        onConfirm: () => {
+          const now = new Date();
+          state.gradeEnviada = true;
+          state.gradeEnviadaHora = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+          state.kpis.pontualidade = 92;
+          state.kpis.satisfacao = 81;
+          showToast(`Enviada às ${state.gradeEnviadaHora}, aguardando aceite do CCO.`);
+          navigateTo('manutencao');
+        }
+      });
+    }
+
+    // =========================================================
+    // 4. TELA 3: MANUTENÇÃO PREVENTIVA PRIORIZADA
+    // =========================================================
+    function isItemReady(item) {
+      const pendenciasAbertas = item.pendencias.filter(p => !p.resolvida).length;
+      return pendenciasAbertas === 0 && item.janelaOk && item.equipeOk;
+    }
+
+    function renderManutencao() {
+      const sel = priorityQueue.find(p => p.id === state.selectedPriorityId) || priorityQueue[0];
+      const ready = isItemReady(sel);
+
+      const listHtml = priorityQueue.map(item => {
+        const isDone = state.osAgendadas.includes(item.id);
+        const abertas = item.pendencias.filter(p => !p.resolvida).length;
+        const hasPending = !isItemReady(item) && !isDone;
+        return `
+          <div class="prio-card ${item.id === sel.id ? 'selected' : ''}" onclick="selectPrio('${item.id}')">
+            <div class="prio-head">
+              <span>${item.rank}</span>
+              <span class="badge ${isDone ? 'badge-gray' : (hasPending ? 'badge-red' : item.riscoClass)}">
+                ${isDone ? 'Concluído' : (hasPending ? `${abertas || 1} pendência(s)` : item.riscoLabel)}
+              </span>
+            </div>
+            <div class="prio-meta">${item.impacto}</div>
+            <div class="prio-meta" style="margin-top:4px; font-size:12px;">${item.motivo}</div>
+          </div>
+        `;
+      }).join('');
+
+      const pendenciasHtml = sel.pendencias.map(p => `
+        <div class="check-item ${!p.resolvida ? 'alert' : ''}">
+          <div>
+            <div style="font-size:11px; font-weight:700; text-transform:uppercase; opacity:0.8;">${p.tipo}</div>
+            <strong>${p.resolvida ? `✓ ${p.descricao} (Resolvido)` : `Falta: ${p.descricao}`}</strong>
+          </div>
+          ${!p.resolvida
+            ? `<button class="btn-secondary" onclick="resolverPendenciaItem('${sel.id}', '${p.id}')">Marcar resolvido</button>`
+            : `<span class="badge badge-green">OK</span>`}
+        </div>
+      `).join('');
+
+      return `
+        <div class="screen-header">
+          <div>
+            <h1 class="screen-title">A frota e a via vão aguentar essa grade?</h1>
+            <p class="screen-subtitle">Manutenção preventiva priorizada</p>
+          </div>
+          <button class="btn-secondary" onclick="openAddManutencaoModal()">+ Nova manutenção</button>
+        </div>
+
+        <div class="maint-layout">
+          <div class="card">
+            <div class="card-header-flex">
+              <span class="card-title">Lista de criticidade (${priorityQueue.length})</span>
+            </div>
+            <div class="prio-list">${listHtml}</div>
+          </div>
+
+          <div class="card">
+            <div class="card-header-flex">
+              <span class="card-title">Requisitos · ${sel.rank}</span>
+              <span class="badge ${ready ? 'badge-green' : 'badge-red'}">
+                ${ready ? 'Pronto para agendar' : 'Faltam itens'}
+              </span>
+            </div>
+
+            <div class="check-list">
+              ${pendenciasHtml}
+
+              <div class="check-item">
+                <div><strong>Janela noturna disponível · ${sel.janela}</strong></div>
+                <span class="badge badge-green">OK</span>
+              </div>
+
+              <div class="check-item">
+                <div><strong>Equipe alocada · ${sel.equipe}</strong></div>
+                <span class="badge badge-green">OK</span>
+              </div>
+            </div>
+
+            <div style="margin-top: 16px; pt: 12px; border-top: 1px solid var(--border); display:flex; justify-content:space-between; align-items:center;">
+              <span style="font-size:12px; color:var(--text-muted);">Falta peça ou recurso para este serviço?</span>
+              <button class="btn-secondary" onclick="openAddPendenciaModal('${sel.id}')">+ Informar peça faltando</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function selectPrio(id) {
+      state.selectedPriorityId = id;
+      render();
+    }
+
+    function resolverPendenciaItem(itemId, pendId) {
+      const item = priorityQueue.find(p => p.id === itemId);
+      if (!item) return;
+      const pend = item.pendencias.find(p => p.id === pendId);
+      if (pend) pend.resolvida = true;
+      showToast('Pendência resolvida e liberada para agendamento.');
+      render();
+    }
+
+    function openAddPendenciaModal(itemId) {
+      const item = priorityQueue.find(p => p.id === itemId);
+      if (!item) return;
+      openModal({
+        title: 'Cadastrar peça ou recurso faltando',
+        body: `O agendamento de "${item.rank}" ficará bloqueado até este item ser providenciado.`,
+        dynamicHtml: `
+          <div class="form-group">
+            <label class="form-label">Tipo de pendência</label>
+            <select id="pend-tipo" class="form-select">
+              <option value="Peça faltando">Peça faltando no almoxarifado</option>
+              <option value="Ferramenta / Equipamento">Ferramenta ou equipamento especial</option>
+              <option value="Liberação de via">Autorização / bloqueio de via</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">O que está faltando? (nome e quantidade)</label>
+            <input id="pend-desc" class="form-input" placeholder="Ex: 4 sapatas de freio ou sensor de velocidade" />
+          </div>
+        `,
+        confirmLabel: 'Adicionar pendência',
+        onConfirm: () => {
+          const tipo = document.getElementById('pend-tipo').value;
+          const desc = document.getElementById('pend-desc').value.trim();
+          if (!desc) return;
+          item.pendencias.push({
+            id: 'pend-' + Date.now(),
+            tipo,
+            descricao: desc,
+            resolvida: false
+          });
+          showToast('Pendência registrada no checklist.');
+          render();
+        }
+      });
+    }
+
+    function openAddManutencaoModal() {
+      openModal({
+        title: 'Adicionar manutenção preventiva',
+        body: 'Cadastre um novo serviço na fila e informe se há alguma peça faltando.',
+        dynamicHtml: `
+          <div class="form-group">
+            <label class="form-label">Equipamento / Trecho</label>
+            <input id="new-maint-nome" class="form-input" placeholder="Ex: Pantógrafo · Metrô 04" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Impacto / Observação</label>
+            <input id="new-maint-impacto" class="form-input" placeholder="Ex: Desgaste preventivo · 5 mil passageiros" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Alguma peça faltando? (deixe em branco se estiver tudo OK)</label>
+            <input id="new-maint-falta" class="form-input" placeholder="Ex: 2 molas de contato do pantógrafo" />
+          </div>
+        `,
+        confirmLabel: 'Adicionar à fila',
+        onConfirm: () => {
+          const nome = document.getElementById('new-maint-nome').value.trim();
+          if (!nome) return;
+          const impacto = document.getElementById('new-maint-impacto').value.trim() || 'Manutenção preventiva programada';
+          const falta = document.getElementById('new-maint-falta').value.trim();
+
+          const newId = 'maint-' + Date.now();
+          const pos = priorityQueue.length + 1;
+
+          priorityQueue.push({
+            id: newId,
+            rank: `${pos}º ${nome}`,
+            riscoLabel: falta ? 'Pendência' : 'Atenção',
+            riscoClass: falta ? 'badge-red' : 'badge-amber',
+            impacto,
+            motivo: 'Cadastrado manualmente na gestão de manutenção.',
+            janela: 'Hoje · 01h00 às 03h30',
+            janelaOk: true,
+            equipe: 'Equipe Manutenção A',
+            equipeOk: true,
+            pendencias: falta ? [{ id: 'p-' + Date.now(), tipo: 'Peça faltando', descricao: falta, resolvida: false }] : []
+          });
+
+          state.selectedPriorityId = newId;
+          showToast('Manutenção adicionada à fila.');
+          render();
+        }
+      });
+    }
+
+    function confirmScheduleOS() {
+      const sel = priorityQueue.find(p => p.id === state.selectedPriorityId) || priorityQueue[0];
+      openModal({
+        title: 'Agendar manutenção preventiva?',
+        body: `Ordem de serviço para ${sel.rank}.`,
+        dynamicHtml: `<div class="diff-box">Janela: <strong>${sel.janela}</strong><br>Equipe: <strong>${sel.equipe}</strong></div>`,
+        confirmLabel: 'Confirmar agendamento',
+        onConfirm: () => {
+          if (!state.osAgendadas.includes(sel.id)) state.osAgendadas.push(sel.id);
+          state.kpis.disponibilidade = Math.min(98, state.kpis.disponibilidade + 7);
+          state.kpis.prazoPreventivo = Math.min(98, state.kpis.prazoPreventivo + 12);
+          showToast('Ordem de serviço gerada com sucesso.');
+          render();
+        }
+      });
+    }
+
+    // =========================================================
+    // 5. TELAS METAS E FALHAS (DETECÇÃO AUTOMÁTICA DE PADRÃO)
+    // =========================================================
+    function detectarPadroesAutomaticos() {
+      const grupos = {};
+      ocorrenciasBrutas.forEach(oc => {
+        const chave = `${oc.sistema}|${oc.local}`;
+        if (!grupos[chave]) {
+          grupos[chave] = {
+            sistema: oc.sistema,
+            local: oc.local,
+            qtd: 0,
+            passageirosTotal: 0,
+            ultimoSintoma: oc.sintoma
+          };
+        }
+        grupos[chave].qtd += 1;
+        grupos[chave].passageirosTotal += oc.passageiros;
+      });
+
+      return Object.values(grupos)
+        .filter(g => g.qtd >= 2)
+        .sort((a, b) => b.qtd - a.qtd);
+    }
+
+    function renderMetas() {
+      const metasList = [
+        { label: 'Disponibilidade da frota', atual: state.kpis.disponibilidade, meta: 90 },
+        { label: 'Pontualidade', atual: state.kpis.pontualidade, meta: 90 },
+        { label: 'Manutenção no prazo', atual: state.kpis.prazoPreventivo, meta: 90 },
+        { label: 'Satisfação', atual: state.kpis.satisfacao, meta: 80 }
+      ];
+
+      const cardsHtml = metasList.map(m => {
+        const ok = m.atual >= m.meta;
+        return `
+          <div class="kpi-box">
+            <div class="stat-label">${m.label}</div>
+            <div class="kpi-big">${m.atual}%</div>
+            <div class="progress-track">
+              <div class="progress-fill ${ok ? 'green' : ''}" style="width: ${m.atual}%"></div>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span style="font-size:12px; color:var(--text-muted);">Meta: ${m.meta}%</span>
+              <span class="badge ${ok ? 'badge-green' : 'badge-amber'}">${ok ? 'No prazo' : `Faltam ${m.meta - m.atual} p.p.`}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <div class="screen-header">
+          <div>
+            <h1 class="screen-title">Metas de desempenho</h1>
+            <p class="screen-subtitle">Placar operacional consolidado · Atualizado pelas ações do turno</p>
+          </div>
+        </div>
+
+        <div class="kpi-grid-4">${cardsHtml}</div>
+
+        <div class="metas-bottom-grid">
+          <div class="card">
+            <div class="card-title">Impacto das ações no turno</div>
+            <div style="margin-top: 12px;">
+              <div class="action-summary-row">
+                <span>Nova grade de horários no pico</span>
+                <span class="badge ${state.gradeEnviada ? 'badge-green' : 'badge-gray'}">
+                  ${state.gradeEnviada ? `Aplicada às ${state.gradeEnviadaHora}` : 'Pendente'}
+                </span>
+              </div>
+              <div class="action-summary-row">
+                <span>Ordens de manutenção agendadas</span>
+                <strong>${state.osAgendadas.length} de ${priorityQueue.length}</strong>
+              </div>
+              <div class="action-summary-row">
+                <span>Padrões detectados pelo sistema</span>
+                <strong>${detectarPadroesAutomaticos().length} ativos</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">Situação por linha</div>
+            <div style="margin-top: 12px;">
+              <div class="action-summary-row">
+                <span>Linha Sul · Frota disponível</span>
+                <strong>12 / 14 trens (86%)</strong>
+              </div>
+              <div class="action-summary-row">
+                <span>Linha Centro · Frota disponível</span>
+                <strong>16 / 18 trens (89%)</strong>
+              </div>
+              <div class="action-summary-row">
+                <span>Janela noturna de manutenção</span>
+                <span class="badge badge-green">00h30 – 04h00 livre</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderFalhas() {
+      const padroes = detectarPadroesAutomaticos();
+
+      const padroesHtml = padroes.map((p, idx) => `
+        <div class="pattern-card">
+          <div>
+            <div style="display:flex; align-items:center; gap:8px; margin-bottom:4px;">
+              <span class="badge ${p.qtd >= 3 ? 'badge-red' : 'badge-amber'}">Padrão detectado · ${p.qtd} ocorrências</span>
+              <span style="font-size:12px; color:var(--text-muted);">${p.local}</span>
+            </div>
+            <div style="font-size:15px; font-weight:700;">${p.sistema} (${p.ultimoSintoma})</div>
+            <div style="font-size:13px; color:var(--text-secondary); margin-top:2px;">
+              Impacto acumulado: ${p.passageirosTotal.toLocaleString('pt-BR')} passageiros · Enviado automaticamente como ${idx + 1}º na Manutenção
+            </div>
+          </div>
+        </div>
+      `).join('');
+
+      const rowsHtml = ocorrenciasBrutas.map(o => `
+        <tr>
+          <td style="color:var(--text-muted);">${o.data}</td>
+          <td><strong>${o.sistema}</strong></td>
+          <td>${o.local}</td>
+          <td>${o.sintoma}</td>
+          <td>${o.passageiros.toLocaleString('pt-BR')} pass.</td>
+        </tr>
+      `).join('');
+
+      return `
+        <div class="screen-header">
+          <div>
+            <h1 class="screen-title">Falhas</h1>
+            <p class="screen-subtitle">Registre ocorrências individuais — o sistema agrupa repetições e identifica padrões sozinho</p>
+          </div>
+          <button class="btn-primary" onclick="openAddOcorrenciaModal()">+ Registrar ocorrência</button>
+        </div>
+
+        <div class="card" style="margin-bottom: 24px;">
+          <div class="card-header-flex" style="margin-bottom: 14px;">
+            <span class="card-title">Padrões identificados automaticamente pelo sistema (${padroes.length})</span>
+            <span class="badge badge-green">Regra: ≥ 2 ocorrências no mesmo ativo</span>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:12px;">
+            ${padroesHtml}
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title" style="margin-bottom: 12px;">Histórico de ocorrências registradas (${ocorrenciasBrutas.length})</div>
+          <table class="clean-table">
+            <thead>
+              <tr>
+                <th>Data / Hora</th>
+                <th>Sistema / Equipamento</th>
+                <th>Local</th>
+                <th>Ocorrência relatada</th>
+                <th>Impacto</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function openAddOcorrenciaModal() {
+      openModal({
+        title: 'Registrar ocorrência operacional',
+        body: 'Informe apenas o que aconteceu. Se houver repetição no mesmo sistema, o sistema cria o padrão automaticamente.',
+        dynamicHtml: `
+          <div class="form-row-2">
+            <div class="form-group">
+              <label class="form-label">Sistema / Equipamento</label>
+              <select id="oc-sistema" class="form-select">
+                <option value="Circuito de via">Circuito de via</option>
+                <option value="Sistema de portas · Metrô 05">Sistema de portas · Metrô 05</option>
+                <option value="Rede aérea">Rede aérea</option>
+                <option value="Tração · Metrô 08">Tração · Metrô 08</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Local / Trecho</label>
+              <select id="oc-local" class="form-select">
+                <option value="Estação Joana Bezerra">Estação Joana Bezerra</option>
+                <option value="Linha Sul · Setor Sul">Linha Sul · Setor Sul</option>
+                <option value="Linha Centro · Central">Linha Centro · Central</option>
+                <option value="Frota Elétrica">Frota Elétrica</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">O que houve? (relato simples)</label>
+            <input id="oc-sintoma" class="form-input" placeholder="Ex: Falha de leitura no circuito de via" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Passageiros afetados (estimativa)</label>
+            <input id="oc-pass" type="number" class="form-input" value="1500" />
+          </div>
+        `,
+        confirmLabel: 'Registrar ocorrência',
+        onConfirm: () => {
+          const sistema = document.getElementById('oc-sistema').value;
+          const local = document.getElementById('oc-local').value;
+          const sintoma = document.getElementById('oc-sintoma').value.trim() || 'Anomalia operacional registrada';
+          const pass = Number(document.getElementById('oc-pass').value) || 1000;
+
+          ocorrenciasBrutas.unshift({
+            id: Date.now(),
+            data: 'Agora',
+            sistema,
+            local,
+            sintoma,
+            passageiros: pass
+          });
+
+          // Verifica se o sistema acabou de detectar um novo padrão (>= 2 ocorrências iguais)
+          const semelhantes = ocorrenciasBrutas.filter(o => o.sistema === sistema && o.local === local);
+          if (semelhantes.length >= 2) {
+            const jaNaFila = priorityQueue.some(p => p.rank.includes(sistema));
+            if (!jaNaFila) {
+              const pos = priorityQueue.length + 1;
+              priorityQueue.push({
+                id: 'auto-' + Date.now(),
+                rank: `${pos}º ${sistema} · ${local}`,
+                riscoLabel: 'Padrão auto',
+                riscoClass: 'badge-amber',
+                impacto: `${semelhantes.length} ocorrências detectadas pelo sistema`,
+                motivo: `Padrão identificado automaticamente após ${semelhantes.length} registros em ${local}.`,
+                janela: 'Hoje · 01h00 às 03h30',
+                janelaOk: true,
+                equipe: 'Equipe Plantão Noturno',
+                equipeOk: true,
+                pendencias: []
+              });
+            }
+            showToast(`Padrão identificado automaticamente em "${sistema}" (${semelhantes.length}x) e enviado à Manutenção!`);
+          } else {
+            showToast('Ocorrência registrada. O sistema monitora novas repetições.');
+          }
+
+          render();
+        }
+      });
+    }
+
+    // =========================================================
+    // 6. MOTOR DE NAVEGAÇÃO E RODAPÉ
+    // =========================================================
+    function getComputedHours() {
+      const cfg = lineConfigs[state.linha];
+      return cfg.horas.map(h => {
+        const isPeak = ['07h-08h', '08h-09h', '17h-18h'].includes(h.faixa);
+        const trensHoraEfetivo = (state.gradeEnviada && isPeak)
+          ? Math.round(60 / state.targetHeadway)
+          : h.trensHora;
+
+        const capacidade = trensHoraEfetivo * cfg.capacidadePorTrem;
+        const lotacao = Math.round((h.entradas / capacidade) * 100);
+        return { ...h, capacidade, trensHoraEfetivo, lotacao };
+      });
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast-banner');
+      el.textContent = msg;
+      el.style.display = 'block';
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => { el.style.display = 'none'; }, 4000);
+    }
+
+    function toggleDarkMode() {
+      state.darkMode = !state.darkMode;
+      document.body.classList.toggle('cco-dark', state.darkMode);
+      document.getElementById('cco-mode-state').textContent = state.darkMode ? 'Escuro' : 'Claro';
+    }
+
+    function handleFilterChange() {
+      state.linha = document.getElementById('filter-linha').value;
+      state.faixa = document.getElementById('filter-faixa').value;
+      const cfg = lineConfigs[state.linha];
+      state.targetHeadway = Math.max(5, cfg.intervaloAtual - 4);
+      render();
+    }
+
+    function navigateTo(tab, subView = null) {
+      state.activeTab = tab;
+      if (subView) state.demandaSubView = subView;
+      document.querySelectorAll('.nav-item').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.nav === tab);
+      });
+      render();
+    }
+
+    function openModal({ title, body, dynamicHtml = '', confirmLabel, onConfirm }) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-body').textContent = body;
+      document.getElementById('modal-dynamic-content').innerHTML = dynamicHtml;
+      const btn = document.getElementById('modal-confirm-btn');
+      btn.textContent = confirmLabel;
+      btn.onclick = () => { closeModal(); onConfirm(); };
+      document.getElementById('confirm-modal').classList.add('open');
+    }
+
+    function closeModal() {
+      document.getElementById('confirm-modal').classList.remove('open');
+    }
+
+    function renderFooter() {
+      document.getElementById('footer-kpis').innerHTML = `
+        <div><div class="fk-label">Pontualidade</div><div class="fk-val">${state.kpis.pontualidade}%</div></div>
+        <div><div class="fk-label">Disponibilidade</div><div class="fk-val">${state.kpis.disponibilidade}%</div></div>
+        <div><div class="fk-label">Prazo preventivo</div><div class="fk-val">${state.kpis.prazoPreventivo}%</div></div>
+      `;
+
+      const btn = document.getElementById('footer-primary-btn');
+      btn.disabled = false;
+
+      if (state.activeTab === 'demanda' && state.demandaSubView === 'raiox') {
+        btn.textContent = 'Simular redistribuição de frota';
+        btn.onclick = () => navigateTo('demanda', 'simulacao');
+      } else if (state.activeTab === 'demanda' && state.demandaSubView === 'simulacao') {
+        const cfg = lineConfigs[state.linha];
+        const viavel = Math.ceil(cfg.voltaCompletaMin / state.targetHeadway) <= cfg.frotaDisponivel;
+        btn.disabled = !viavel;
+        btn.textContent = 'Enviar nova grade de horários ao CCO';
+        btn.onclick = confirmSendGrade;
+      } else if (state.activeTab === 'manutencao') {
+        const sel = priorityQueue.find(p => p.id === state.selectedPriorityId) || priorityQueue[0];
+        const ready = isItemReady(sel);
+        const done = state.osAgendadas.includes(sel.id);
+        btn.disabled = !ready || done;
+        btn.textContent = done ? 'Manutenção agendada' : 'Agendar manutenção preventiva';
+        btn.onclick = confirmScheduleOS;
+      } else if (state.activeTab === 'metas') {
+        btn.textContent = 'Ver Raio-X da operação';
+        btn.onclick = () => navigateTo('demanda', 'raiox');
+      } else if (state.activeTab === 'falhas') {
+        btn.textContent = 'Priorizar manutenção preventiva';
+        btn.onclick = () => navigateTo('manutencao');
+      }
+    }
+
+    function render() {
+      const container = document.getElementById('main-content');
+      if (state.activeTab === 'demanda') {
+        container.innerHTML = state.demandaSubView === 'raiox' ? renderRaioX() : renderSimulacao();
+      } else if (state.activeTab === 'manutencao') {
+        container.innerHTML = renderManutencao();
+      } else if (state.activeTab === 'metas') {
+        container.innerHTML = renderMetas();
+      } else if (state.activeTab === 'falhas') {
+        container.innerHTML = renderFalhas();
+      }
+      renderFooter();
+    }
+
+    render();
+  </script>
 </body>
 </html>
