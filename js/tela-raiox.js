@@ -9,7 +9,6 @@ function renderRaioX() {
   const navDot = document.getElementById('nav-dot-demanda');
   if (navDot) navDot.className = worst ? 'nav-dot' : 'nav-dot ok';
 
-  // Posição da linha tracejada de capacidade do horário de pico
   const refCap = hours[1].capacidade;
   const capBottomPct = Math.round((refCap / maxVal) * 100);
 
