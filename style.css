@@ -4,7 +4,7 @@
   --bg-app:#F3F5F8;--bg-surface:#FFFFFF;--bg-subtle:#F7F8FA;--border:#E3E7ED;--grid:#EEF1F5;
   --text-primary:#111827;--text-secondary:#4B5563;--text-muted:#8A94A3;
   --brand-blue:#1D4ED8;--brand-blue-hover:#1E40AF;--brand-blue-soft:#EBF1FE;
-  --nav:#0B1B33;--nav-hover:#14284A;--nav-text:#B8C4D9;
+  
   --bar-gray:#C9D3E3;--bar-cap-line:#B42318;
   --red-bg:#FEF3F2;--red-border:#FECDCA;--red-text:#B42318;
   --amber-bg:#FFFAEB;--amber-border:#FEDF89;--amber-text:#B54708;
@@ -16,7 +16,7 @@ body.cco-dark{
   --bg-app:#0A111C;--bg-surface:#111A2A;--bg-subtle:#16213A;--border:#22314B;--grid:#1A2740;
   --text-primary:#F2F4F7;--text-secondary:#C7D0DD;--text-muted:#7D8BA3;
   --brand-blue:#5B8DEF;--brand-blue-hover:#7AA3F5;--brand-blue-soft:rgba(91,141,239,.16);
-  --nav:#070D17;--nav-hover:#101A2D;--bar-gray:#2B3A57;--bar-cap-line:#F97066;
+  --bar-gray:#2B3A57;--bar-cap-line:#F97066;
   --red-bg:rgba(240,68,56,.14);--red-border:rgba(249,112,102,.35);--red-text:#FDA29B;
   --amber-bg:rgba(247,144,9,.14);--amber-border:rgba(254,200,75,.3);--amber-text:#FEC84B;
   --green-bg:rgba(18,183,106,.14);--green-border:rgba(50,213,131,.3);--green-text:#75E0A7;
@@ -29,27 +29,24 @@ body{font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
 button,input,select{font-family:inherit}
 :focus-visible{outline:2px solid var(--brand-blue);outline-offset:2px}
 
-/* ---------- Menu lateral ---------- */
-.sidebar{width:232px;background:var(--nav);color:var(--nav-text);display:flex;flex-direction:column;
+/* ---------- Menu lateral (claro) ---------- */
+.sidebar{width:232px;background:var(--bg-surface);border-right:1px solid var(--border);color:var(--text-secondary);display:flex;flex-direction:column;
   justify-content:space-between;position:fixed;inset:0 auto 0 0;z-index:30}
-.brand-header{padding:20px 20px 16px;border-bottom:1px solid rgba(255,255,255,.08)}
-.brand-title{font-size:18px;font-weight:700;color:#fff;letter-spacing:.06em}
-.brand-sub{font-size:11px;font-weight:500;color:#8FA3C2;text-transform:uppercase;letter-spacing:.06em;margin-top:3px}
+.brand-header{padding:20px 20px 16px;border-bottom:1px solid var(--border)}
+.brand-title{font-size:18px;font-weight:700;color:var(--brand-blue);letter-spacing:.06em}
+.brand-sub{font-size:11px;font-weight:500;color:var(--text-muted);text-transform:uppercase;letter-spacing:.06em;margin-top:3px}
 .nav-list{display:flex;flex-direction:column;gap:2px;padding:14px 10px}
-.nav-item{display:flex;align-items:center;justify-content:flex-start;gap:12px;height:40px;padding:0 12px;border:0;
-  border-radius:6px;background:transparent;color:var(--nav-text);font-size:14px;font-weight:500;cursor:pointer;
-  text-align:left;position:relative;transition:background .12s,color .12s}
-.nav-item:hover{background:var(--nav-hover);color:#fff}
-.nav-item.active{background:var(--nav-hover);color:#fff;font-weight:600}
-.nav-item.active::before{content:"";position:absolute;left:-10px;top:8px;bottom:8px;width:3px;border-radius:0 3px 3px 0;background:#6EA0FF}
-.nav-item .ico{width:18px;height:18px;flex:none;opacity:.9}
+.nav-item{display:flex;align-items:center;justify-content:flex-start;gap:12px;height:40px;padding:0 12px;border:0;border-radius:6px;
+  background:transparent;color:var(--text-secondary);font-size:14px;font-weight:500;cursor:pointer;text-align:left;transition:background .12s,color .12s}
+.nav-item:hover{background:var(--bg-subtle);color:var(--text-primary)}
+.nav-item.active{background:var(--brand-blue-soft);color:var(--brand-blue);font-weight:600}
+.nav-item .ico{width:18px;height:18px;flex:none}
 .nav-dot{width:8px;height:8px;border-radius:50%;background:#F04438;margin-left:auto}
 .nav-dot.ok{background:#12B76A}
-.sidebar-footer{padding:12px 10px 16px;border-top:1px solid rgba(255,255,255,.08)}
-.cco-toggle-btn{width:100%;height:36px;padding:0 12px;border-radius:6px;border:1px solid rgba(255,255,255,.14);
-  background:transparent;color:var(--nav-text);font-size:12px;font-weight:500;cursor:pointer;display:flex;
-  justify-content:space-between;align-items:center}
-.cco-toggle-btn:hover{background:var(--nav-hover);color:#fff}
+.sidebar-footer{padding:12px 10px 16px;border-top:1px solid var(--border)}
+.cco-toggle-btn{width:100%;height:36px;padding:0 12px;border-radius:6px;border:1px solid var(--border);background:var(--bg-surface);
+  color:var(--text-secondary);font-size:12px;font-weight:500;cursor:pointer;display:flex;justify-content:space-between;align-items:center}
+.cco-toggle-btn:hover{background:var(--bg-subtle);color:var(--text-primary)}
 
 /* ---------- Barra superior ---------- */
 .main-wrapper{margin-left:232px;flex:1;display:flex;flex-direction:column;padding-bottom:76px;min-width:0}
@@ -80,9 +77,9 @@ select.control-select:hover{border-color:#C5CCD8}
 .card-header-flex{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .card-title{font-size:14px;font-weight:600}
 
-.event-alert-banner{background:var(--amber-bg);border:1px solid var(--amber-border);border-left:3px solid #F79009;
+.event-alert-banner{background:var(--amber-bg);border:1px solid var(--amber-border);
   border-radius:6px;padding:12px 16px;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
-.event-alert-banner.inactive{background:var(--bg-surface);border-color:var(--border);border-left-color:var(--border)}
+.event-alert-banner.inactive{background:var(--bg-surface);border-color:var(--border);}
 
 /* ---------- Badges e botões ---------- */
 .badge{display:inline-flex;align-items:center;gap:6px;padding:2px 8px;border-radius:4px;font-size:12px;font-weight:500;white-space:nowrap}
@@ -121,9 +118,9 @@ select.control-select:hover{border-color:#C5CCD8}
 .v-label-box{flex:1;text-align:center}
 .v-hour{font-size:12px;font-weight:600}
 .v-freq{font-size:11px;color:var(--text-muted);margin-top:1px}
-.alert-card{background:var(--red-bg);border:1px solid var(--red-border);border-left:3px solid #F04438;border-radius:8px;padding:20px;
+.alert-card{background:var(--red-bg);border:1px solid var(--red-border);border-radius:8px;padding:20px;
   display:flex;flex-direction:column;justify-content:space-between}
-.alert-card.ok{background:var(--green-bg);border-color:var(--green-border);border-left-color:#12B76A}
+.alert-card.ok{background:var(--green-bg);border-color:var(--green-border);}
 .alert-label{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--red-text);margin-bottom:10px}
 .alert-card.ok .alert-label{color:var(--green-text)}
 .alert-main{font-size:18px;font-weight:600;margin-bottom:4px}
@@ -212,3 +209,25 @@ input[type=range]{width:100%;accent-color:var(--brand-blue);margin:16px 0 8px;cu
   .kpi-grid-4{grid-template-columns:repeat(2,1fr)}
   .user-chip,.clock{display:none}
 }
+
+/* ---------- Login, sair e barra inferior ---------- */
+body.locked .sidebar,body.locked .main-wrapper,body.locked .fixed-footer{display:none}
+.login-screen{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;background:var(--bg-app);padding:16px}
+.login-card{width:100%;max-width:400px;background:var(--bg-surface);border:1px solid var(--border);border-radius:10px;padding:32px;box-shadow:0 8px 30px rgba(16,24,40,.08)}
+.login-brand{font-size:22px;font-weight:700;color:var(--brand-blue);letter-spacing:.06em}
+.login-sub{font-size:12px;color:var(--text-muted);margin:2px 0 24px}
+.login-card h1{font-size:18px;font-weight:600}
+.login-txt{font-size:13px;color:var(--text-secondary);margin:4px 0 20px}
+.pw{position:relative}.pw .form-input{padding-right:84px}
+.pw-btn{position:absolute;right:4px;top:4px;height:28px;padding:0 10px;border:0;background:transparent;color:var(--brand-blue);font-size:12px;font-weight:600;cursor:pointer;border-radius:4px}
+.pw-btn:hover{background:var(--brand-blue-soft)}
+.login-erro{min-height:18px;font-size:12px;color:var(--red-text);margin-bottom:8px}
+.login-btn{width:100%}
+.login-nota{font-size:11px;color:var(--text-muted);margin-top:16px;text-align:center}
+.sair{border:0;background:transparent;color:var(--brand-blue);font-size:12px;font-weight:600;cursor:pointer;padding:4px 6px;border-radius:4px}
+.sair:hover{background:var(--brand-blue-soft)}
+.fixed-footer.oculto{display:none}
+.main-wrapper.sem-rodape{padding-bottom:0}
+.hora-par{display:flex;align-items:center;gap:8px}
+.hora-par span{font-size:12px;color:var(--text-muted)}
+.event-alert-banner.visto{background:var(--bg-surface);border-color:var(--border)}
