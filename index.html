@@ -107,18 +107,20 @@
       faixa: '07h-08h',
       darkMode: false,
 
-      targetHeadway: 6,
+      targetTrensHora: 8,
       gradeEnviada: false,
       gradeEnviadaHora: null,
 
       selectedPriorityId: 'rede-aerea-sul',
       osAgendadas: [],
+      avisoManutencaoCiente: false,
+      avisoManutencaoHora: null,
 
       kpis: {
-        disponibilidade: 86,
-        pontualidade: 88,
-        prazoPreventivo: 82,
-        satisfacao: 74
+        disponibilidade: 79,
+        pontualidade: 82,
+        prazoPreventivo: 76,
+        satisfacao: 68
       }
     };
 
@@ -126,34 +128,36 @@
       sul: {
         nome: 'Linha Sul',
         frotaTotal: 14,
-        frotaDisponivel: 12,
+        frotaDisponivel: 11,
+        janelaManutencao: '23h30 – 04h30',
         voltaCompletaMin: 60,
         capacidadePorTrem: 1000,
         intervaloAtual: 10,
         horas: [
           { faixa: '06h-07h', label: '06h', entradas: 5400, trensHora: 6, estacaoCheia: 'Cajueiro Seco' },
           { faixa: '07h-08h', label: '07h', entradas: 8100, trensHora: 6, estacaoCheia: 'Joana Bezerra' },
-          { faixa: '08h-09h', label: '08h', entradas: 6300, trensHora: 6, estacaoCheia: 'Central' },
+          { faixa: '08h-09h', label: '08h', entradas: 6300, trensHora: 6, estacaoCheia: 'Recife' },
           { faixa: '09h-10h', label: '09h', entradas: 4200, trensHora: 5, estacaoCheia: 'Aeroporto' },
-          { faixa: '12h-13h', label: '12h', entradas: 3900, trensHora: 5, estacaoCheia: 'Central' },
-          { faixa: '17h-18h', label: '17h', entradas: 6400, trensHora: 6, estacaoCheia: 'Central' },
-          { faixa: '18h-19h', label: '18h', entradas: 5800, trensHora: 6, estacaoCheia: 'Joana Bezerra' }
+          { faixa: '12h-13h', label: '12h', entradas: 3900, trensHora: 5, estacaoCheia: 'Tancredo Neves' },
+          { faixa: '17h-18h', label: '17h', entradas: 6400, trensHora: 6, estacaoCheia: 'Recife' },
+          { faixa: '18h-19h', label: '18h', entradas: 5800, trensHora: 6, estacaoCheia: 'Prazeres' }
         ]
       },
       centro: {
         nome: 'Linha Centro',
         frotaTotal: 18,
-        frotaDisponivel: 16,
+        frotaDisponivel: 15,
+        janelaManutencao: '23h30 – 04h30',
         voltaCompletaMin: 64,
         capacidadePorTrem: 1050,
         intervaloAtual: 8,
         horas: [
           { faixa: '06h-07h', label: '06h', entradas: 6200, trensHora: 7, estacaoCheia: 'Camaragibe' },
           { faixa: '07h-08h', label: '07h', entradas: 8600, trensHora: 7, estacaoCheia: 'Joana Bezerra' },
-          { faixa: '08h-09h', label: '08h', entradas: 7000, trensHora: 7, estacaoCheia: 'Central' },
+          { faixa: '08h-09h', label: '08h', entradas: 7000, trensHora: 7, estacaoCheia: 'Recife' },
           { faixa: '09h-10h', label: '09h', entradas: 4800, trensHora: 6, estacaoCheia: 'Afogados' },
-          { faixa: '12h-13h', label: '12h', entradas: 4500, trensHora: 6, estacaoCheia: 'Central' },
-          { faixa: '17h-18h', label: '17h', entradas: 7200, trensHora: 7, estacaoCheia: 'Central' },
+          { faixa: '12h-13h', label: '12h', entradas: 4500, trensHora: 6, estacaoCheia: 'Coqueiral' },
+          { faixa: '17h-18h', label: '17h', entradas: 7200, trensHora: 7, estacaoCheia: 'Recife' },
           { faixa: '18h-19h', label: '18h', entradas: 6500, trensHora: 7, estacaoCheia: 'Jaboatão' }
         ]
       }
@@ -178,7 +182,7 @@
         categoria: 'Show / Evento',
         linha: 'sul',
         faixa: '18h-19h',
-        estacao: 'Estação Central',
+        estacao: 'Estação Recife',
         publicoExtra: 3100,
         ativo: true,
         observacao: 'Fluxo intenso de retorno previsto a partir das 18h'
@@ -190,8 +194,8 @@
       { id: 2, data: 'Ontem · 08:10', sistema: 'Rede aérea', local: 'Linha Sul · Setor Sul', sintoma: 'Queda de tensão no trecho', passageiros: 3100 },
       { id: 3, data: '28/11 · 07:55', sistema: 'Rede aérea', local: 'Linha Sul · Setor Sul', sintoma: 'Aquecimento no isolador de seção', passageiros: 2900 },
       { id: 4, data: '25/11 · 17:30', sistema: 'Rede aérea', local: 'Linha Sul · Setor Sul', sintoma: 'Arco elétrico no isolador', passageiros: 3000 },
-      { id: 5, data: 'Hoje · 06:50', sistema: 'Tração · Metrô 08', local: 'Frota Elétrica', sintoma: 'Alerta de temperatura no inversor', passageiros: 1800 },
-      { id: 6, data: '29/11 · 18:15', sistema: 'Tração · Metrô 08', local: 'Frota Elétrica', sintoma: 'Perda momentânea de potência', passageiros: 2100 },
+      { id: 5, data: 'Hoje · 06:50', sistema: 'Tração · Trem 08', local: 'Frota Elétrica', sintoma: 'Alerta de temperatura no inversor', passageiros: 1800 },
+      { id: 6, data: '29/11 · 18:15', sistema: 'Tração · Trem 08', local: 'Frota Elétrica', sintoma: 'Perda momentânea de potência', passageiros: 2100 },
       { id: 7, data: '27/11 · 09:20', sistema: 'Circuito de via', local: 'Estação Joana Bezerra', sintoma: 'Retenção na chave AMV', passageiros: 1200 }
     ];
 
@@ -203,7 +207,7 @@
         riscoClass: 'badge-red',
         impacto: '4 ocorrências em 30 dias · 12.400 passageiros afetados',
         motivo: 'Padrão detectado automaticamente: recorrência no pico da manhã.',
-        janela: 'Hoje · 00h30 às 04h00',
+        janela: 'Hoje · 23h30 às 04h00',
         janelaOk: true,
         equipe: 'Equipe Rede Aérea B',
         equipeOk: true,
@@ -212,13 +216,13 @@
         ]
       },
       {
-        id: 'tracao-metro-08',
-        rank: '2º Tração · Metrô 08',
+        id: 'tracao-trem-08',
+        rank: '2º Tração · Trem 08',
         riscoLabel: 'Atenção',
         riscoClass: 'badge-amber',
         impacto: '2 ocorrências recentes · 3.900 passageiros afetados',
         motivo: 'Padrão detectado automaticamente: falha térmica no inversor.',
-        janela: 'Amanhã · 00h30 às 04h00',
+        janela: 'Amanhã · 23h30 às 04h00',
         janelaOk: true,
         equipe: 'Equipe Tração A',
         equipeOk: true,
@@ -230,8 +234,8 @@
         riscoLabel: 'Monitorado',
         riscoClass: 'badge-green',
         impacto: '1 ocorrência · 1.200 passageiros afetados',
-        motivo: 'Ponto de cruzamento crítico para intervalo de 6 min.',
-        janela: 'Quinta · 01h00 às 03h30',
+        motivo: 'Ponto de cruzamento crítico para aumento de oferta no pico.',
+        janela: 'Quinta · 00h30 às 04h00',
         janelaOk: true,
         equipe: 'Equipe Sinalização C',
         equipeOk: true,
@@ -301,7 +305,7 @@
       const labelsHtml = hours.map(h => `
         <div class="v-label-box">
           <div class="v-hour">${h.label}</div>
-          <div class="v-freq">${h.trensHoraEfetivo} metrôs/h</div>
+          <div class="v-freq">${h.trensHoraEfetivo} trens/h</div>
         </div>
       `).join('');
 
@@ -310,7 +314,7 @@
           <div>
             <div class="alert-label">Ponto crítico detectado</div>
             <div class="alert-main">${cfg.nome} (${worst.faixa})</div>
-            <div class="alert-sub">Lotação ${worst.lotacao}% · Intervalo atual: ${Math.round(60 / worst.trensHoraEfetivo)} min</div>
+            <div class="alert-sub">Lotação ${worst.lotacao}% · Oferta atual: ${worst.trensHoraEfetivo} trens/h</div>
           </div>
           <div class="alert-hint">
             Estação mais cheia: <strong>${worst.estacaoCheia}</strong>
@@ -338,7 +342,7 @@
             <p class="screen-subtitle">Raio-X da operação · Entradas nas catracas + previsão de eventos</p>
           </div>
           <div style="display:flex; align-items:center; gap:10px;">
-            ${state.gradeEnviada ? `<span class="badge badge-green">Grade enviada às ${state.gradeEnviadaHora}</span>` : ''}
+            ${state.gradeEnviada ? `<span class="badge badge-green">Solicitação enviada às ${state.gradeEnviadaHora}</span>` : ''}
             <button class="btn-secondary" onclick="openAddEventoModal()">+ Cadastrar evento</button>
           </div>
         </div>
@@ -427,7 +431,7 @@
           if (!titulo) return;
           const linha = document.getElementById('ev-linha').value;
           const faixa = document.getElementById('ev-faixa').value;
-          const estacao = document.getElementById('ev-estacao').value.trim() || 'Estação Central';
+          const estacao = document.getElementById('ev-estacao').value.trim() || 'Estação Recife';
           const publicoExtra = Number(document.getElementById('ev-publico').value) || 3000;
 
           eventosOperacionais.unshift({
@@ -479,7 +483,7 @@
     }
 
     // =========================================================
-    // 3. TELA 2: SIMULAÇÃO DE OFERTA NOS PICOS
+    // 3. TELA 2: SIMULAÇÃO DE OFERTA NOS PICOS (POR TRENS/HORA)
     // =========================================================
     function renderSimulacao() {
       const cfg = lineConfigs[state.linha];
@@ -490,9 +494,9 @@
       const intAtual = Math.round(60 / trensAtual);
       const lotAtual = Math.round((baseHour.entradasTotais / (trensAtual * cfg.capacidadePorTrem)) * 100);
 
-      const intNovo = state.targetHeadway;
-      const trensNovo = Math.round(60 / intNovo);
-      const trensNecessarios = Math.ceil(cfg.voltaCompletaMin / intNovo);
+      const trensNovo = state.targetTrensHora;
+      const intNovo = Math.round(60 / trensNovo);
+      const trensNecessarios = Math.ceil((cfg.voltaCompletaMin / 60) * trensNovo);
       const viavel = trensNecessarios <= cfg.frotaDisponivel;
       const lotNova = Math.round((baseHour.entradasTotais / (trensNovo * cfg.capacidadePorTrem)) * 100);
       const diff = lotNova - lotAtual;
@@ -500,7 +504,7 @@
       return `
         <div class="screen-header">
           <div>
-            <h1 class="screen-title">Dá para resolver sem comprar metrô?</h1>
+            <h1 class="screen-title">Simulação de grade horária</h1>
             <p class="screen-subtitle">
               Ajuste de oferta nos picos · ${cfg.nome} (${state.faixa})
               ${baseHour.publicoEvento > 0 ? ` · Inclui +${baseHour.publicoEvento.toLocaleString('pt-BR')} pass. de evento` : ''}
@@ -516,25 +520,25 @@
               <span class="badge ${lotAtual > 100 ? 'badge-red' : 'badge-green'}">${lotAtual > 100 ? 'Crítico' : 'OK'}</span>
             </div>
             <div class="sim-stats">
-              <div class="stat-box"><div class="stat-label">Intervalo</div><div class="stat-value">${intAtual} min</div></div>
-              <div class="stat-box"><div class="stat-label">Metrôs/h</div><div class="stat-value">${trensAtual}</div></div>
+              <div class="stat-box"><div class="stat-label">Trens/hora</div><div class="stat-value">${trensAtual}</div></div>
+              <div class="stat-box"><div class="stat-label">Intervalo médio</div><div class="stat-value">${intAtual} min</div></div>
               <div class="stat-box"><div class="stat-label">Lotação</div><div class="stat-value">${lotAtual}%</div></div>
             </div>
           </div>
 
           <div class="sim-center">
-            <div style="font-size:12px; font-weight:600; color:var(--brand-blue);">Redistribuir frota →</div>
-            <div class="delta-badge">${diff} p.p.</div>
+            <div style="font-size:12px; font-weight:600; color:var(--brand-blue);">Redistribuição →</div>
+            <div class="delta-badge">${diff} pts de lotação</div>
           </div>
 
           <div class="sim-card highlight">
             <div style="display:flex; justify-content:space-between; align-items:center;">
-              <span class="card-title" style="color:var(--brand-blue);">Cenário otimizado</span>
-              <span class="badge ${!viavel ? 'badge-red' : 'badge-green'}">${!viavel ? 'Frota insuficiente' : 'Frota atual'}</span>
+              <span class="card-title" style="color:var(--brand-blue);">Cenário proposto</span>
+              <span class="badge ${!viavel ? 'badge-red' : 'badge-green'}">${!viavel ? 'Frota insuficiente' : 'Frota disponível'}</span>
             </div>
             <div class="sim-stats">
-              <div class="stat-box"><div class="stat-label">Intervalo</div><div class="stat-value" style="color:var(--brand-blue);">${intNovo} min</div></div>
-              <div class="stat-box"><div class="stat-label">Metrôs/h</div><div class="stat-value">${trensNovo}</div></div>
+              <div class="stat-box"><div class="stat-label">Trens/hora</div><div class="stat-value" style="color:var(--brand-blue);">${trensNovo}</div></div>
+              <div class="stat-box"><div class="stat-label">Intervalo médio</div><div class="stat-value">${intNovo} min</div></div>
               <div class="stat-box"><div class="stat-label">Lotação</div><div class="stat-value">${lotNova}%</div></div>
             </div>
           </div>
@@ -542,44 +546,46 @@
 
         <div class="sim-bottom">
           <div class="card">
-            <div class="card-title">Simular intervalo entre trens</div>
-            <input type="range" min="4" max="10" step="1" value="${state.targetHeadway}" oninput="updateHeadway(this.value)" />
+            <div class="card-title">Simular quantidade de trens por hora</div>
+            <input type="range" min="4" max="12" step="1" value="${state.targetTrensHora}" oninput="updateTrensHora(this.value)" />
             <div class="ticks">
-              <span>4 min</span><span>5 min</span><span>6 min</span><span>7 min</span><span>8 min</span><span>10 min</span>
+              <span>4 trens/h</span><span>6 trens/h</span><span>8 trens/h</span><span>10 trens/h</span><span>12 trens/h</span>
             </div>
           </div>
 
           <div class="card">
             <div class="card-title">Restrições da frota</div>
             <div class="info-list">
-              <div class="info-row"><span>Frota total / disponível</span><strong>${cfg.frotaTotal} / ${cfg.frotaDisponivel} trens</strong></div>
+              <div class="info-row"><span>Frota disponível / total</span><strong>${cfg.frotaDisponivel} / ${cfg.frotaTotal} trens</strong></div>
               <div class="info-row"><span>Volta completa</span><strong>${cfg.voltaCompletaMin} min</strong></div>
-              <div class="info-row"><span>Trens usados na grade</span><strong>${trensNecessarios} trens</strong></div>
+              <div class="info-row"><span>Trens necessários na grade</span><strong>${trensNecessarios} trens</strong></div>
             </div>
           </div>
         </div>
       `;
     }
 
-    function updateHeadway(val) {
-      state.targetHeadway = Number(val);
+    function updateTrensHora(val) {
+      state.targetTrensHora = Number(val);
       render();
     }
 
     function confirmSendGrade() {
       const cfg = lineConfigs[state.linha];
+      const computedHours = getComputedHours();
+      const baseHour = computedHours.find(h => h.faixa === state.faixa) || computedHours[1];
       openModal({
-        title: `Aplicar nova grade para ${cfg.nome}, ${state.faixa}?`,
-        body: 'O CCO passará a operar com os novos intervalos redistribuídos.',
-        dynamicHtml: `<div class="diff-box">Intervalo ajustado: <strong>${cfg.intervaloAtual} min → ${state.targetHeadway} min</strong></div>`,
-        confirmLabel: 'Enviar ao CCO',
+        title: `Solicitar mudança de grade para ${cfg.nome} (${state.faixa})?`,
+        body: 'A solicitação será encaminhada à Diretoria de Operações para aprovação e aplicação na escala.',
+        dynamicHtml: `<div class="diff-box">Oferta ajustada: <strong>${baseHour.trensHora} trens/h → ${state.targetTrensHora} trens/h</strong></div>`,
+        confirmLabel: 'Solicitar à Diretoria',
         onConfirm: () => {
           const now = new Date();
           state.gradeEnviada = true;
           state.gradeEnviadaHora = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-          state.kpis.pontualidade = 92;
-          state.kpis.satisfacao = 81;
-          showToast(`Enviada às ${state.gradeEnviadaHora}, aguardando aceite do CCO.`);
+          state.kpis.pontualidade = Math.min(95, state.kpis.pontualidade + 4);
+          state.kpis.satisfacao = Math.min(95, state.kpis.satisfacao + 5);
+          showToast(`Solicitação enviada à Diretoria de Operações às ${state.gradeEnviadaHora}.`);
           navigateTo('manutencao');
         }
       });
@@ -591,6 +597,15 @@
     function isItemReady(item) {
       const pendenciasAbertas = item.pendencias.filter(p => !p.resolvida).length;
       return pendenciasAbertas === 0 && item.janelaOk && item.equipeOk;
+    }
+
+    function marcarAvisoManutencaoCiente() {
+      if (state.avisoManutencaoCiente) return;
+      const now = new Date();
+      state.avisoManutencaoCiente = true;
+      state.avisoManutencaoHora = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      showToast(`Impacto de evento na janela noturna marcado como ciente às ${state.avisoManutencaoHora}.`);
+      render();
     }
 
     function renderManutencao() {
@@ -629,13 +644,18 @@
       `).join('');
 
       const eventoAvisoManutencao = eventosAtivos.length > 0 ? `
-        <div class="event-alert-banner" style="margin-bottom:20px;">
+        <div class="event-alert-banner ${state.avisoManutencaoCiente ? 'visto' : ''}" style="margin-bottom:20px;">
           <div>
-            <span class="badge badge-amber">Impacto de Evento na Manutenção</span>
+            <span class="badge ${state.avisoManutencaoCiente ? 'badge-gray' : 'badge-amber'}">Impacto de Evento na Manutenção</span>
             <strong style="margin-left:8px;">${eventosAtivos[0].titulo}</strong>
             <span style="font-size:13px; color:var(--text-secondary); margin-left:6px;">
               — Operação estendida pode reduzir a janela noturna de hoje.
             </span>
+          </div>
+          <div>
+            ${state.avisoManutencaoCiente
+              ? `<span class="badge badge-green">Ciente às ${state.avisoManutencaoHora}</span>`
+              : `<button class="btn-secondary" onclick="marcarAvisoManutencaoCiente()">Marcar como ciente</button>`}
           </div>
         </div>
       ` : '';
@@ -643,10 +663,10 @@
       return `
         <div class="screen-header">
           <div>
-            <h1 class="screen-title">A frota e a via vão aguentar essa grade?</h1>
+            <h1 class="screen-title">Manutenção preventiva</h1>
             <p class="screen-subtitle">Manutenção preventiva priorizada</p>
           </div>
-          <button class="btn-secondary" onclick="openAddManutencaoModal()">+ Nova manutenção</button>
+          <button class="btn-secondary" onclick="openAddManutencaoModal()">+ Nova ordem</button>
         </div>
 
         ${eventoAvisoManutencao}
@@ -748,7 +768,7 @@
         dynamicHtml: `
           <div class="form-group">
             <label class="form-label">Equipamento / Trecho</label>
-            <input id="new-maint-nome" class="form-input" placeholder="Ex: Pantógrafo · Metrô 04" />
+            <input id="new-maint-nome" class="form-input" placeholder="Ex: Pantógrafo · Trem 04" />
           </div>
           <div class="form-group">
             <label class="form-label">Impacto / Observação</label>
@@ -776,7 +796,7 @@
             riscoClass: falta ? 'badge-red' : 'badge-amber',
             impacto,
             motivo: 'Cadastrado manualmente na gestão de manutenção.',
-            janela: 'Hoje · 01h00 às 03h30',
+            janela: 'Hoje · 23h30 às 04h00',
             janelaOk: true,
             equipe: 'Equipe Manutenção A',
             equipeOk: true,
@@ -799,8 +819,8 @@
         confirmLabel: 'Confirmar agendamento',
         onConfirm: () => {
           if (!state.osAgendadas.includes(sel.id)) state.osAgendadas.push(sel.id);
-          state.kpis.disponibilidade = Math.min(98, state.kpis.disponibilidade + 7);
-          state.kpis.prazoPreventivo = Math.min(98, state.kpis.prazoPreventivo + 12);
+          state.kpis.disponibilidade = Math.min(98, state.kpis.disponibilidade + 5);
+          state.kpis.prazoPreventivo = Math.min(98, state.kpis.prazoPreventivo + 8);
           showToast('Ordem de serviço gerada com sucesso.');
           render();
         }
@@ -808,7 +828,7 @@
     }
 
     // =========================================================
-    // 5. TELAS METAS E FALHAS
+    // 5. TELAS DESEMPENHO (METAS) E FALHAS
     // =========================================================
     function detectarPadroesAutomaticos() {
       const grupos = {};
@@ -832,7 +852,51 @@
         .sort((a, b) => b.qtd - a.qtd);
     }
 
+    function editarSituacaoLinha() {
+      const cfg = lineConfigs[state.linha];
+      const partesJanela = cfg.janelaManutencao.split('–').map(s => s.trim().replace('h', ':'));
+      const iniAtual = partesJanela[0] || '23:30';
+      const fimAtual = partesJanela[1] || '04:30';
+
+      openModal({
+        title: `Editar situação · ${cfg.nome}`,
+        body: 'Ajuste a quantidade de trens disponíveis em operação ou o horário da janela noturna de manutenção.',
+        dynamicHtml: `
+          <div class="form-group">
+            <label class="form-label">Trens disponíveis em operação (máx. ${cfg.frotaTotal} da frota total)</label>
+            <input id="edit-frota-disp" type="number" min="1" max="${cfg.frotaTotal}" class="form-input" value="${cfg.frotaDisponivel}" />
+          </div>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label class="form-label">Início da janela noturna</label>
+              <input id="edit-jan-ini" type="time" class="form-input" value="${iniAtual}" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Término da janela noturna</label>
+              <input id="edit-jan-fim" type="time" class="form-input" value="${fimAtual}" />
+            </div>
+          </div>
+        `,
+        confirmLabel: 'Salvar alterações',
+        onConfirm: () => {
+          const novaFrota = Math.max(1, Math.min(cfg.frotaTotal, Number(document.getElementById('edit-frota-disp').value) || cfg.frotaDisponivel));
+          const ini = document.getElementById('edit-jan-ini').value || '23:30';
+          const fim = document.getElementById('edit-jan-fim').value || '04:30';
+
+          cfg.frotaDisponivel = novaFrota;
+          cfg.janelaManutencao = `${ini.replace(':', 'h')} – ${fim.replace(':', 'h')}`;
+          state.kpis.disponibilidade = Math.round((novaFrota / cfg.frotaTotal) * 100);
+
+          showToast(`Situação da ${cfg.nome} atualizada (${novaFrota}/${cfg.frotaTotal} trens · janela ${cfg.janelaManutencao}).`);
+          render();
+        }
+      });
+    }
+
     function renderMetas() {
+      const cfg = lineConfigs[state.linha];
+      const pctFrota = Math.round((cfg.frotaDisponivel / cfg.frotaTotal) * 100);
+
       const metasList = [
         { label: 'Disponibilidade da frota', atual: state.kpis.disponibilidade, meta: 90 },
         { label: 'Pontualidade', atual: state.kpis.pontualidade, meta: 90 },
@@ -851,7 +915,7 @@
             </div>
             <div style="display:flex; justify-content:space-between; align-items:center;">
               <span style="font-size:12px; color:var(--text-muted);">Meta: ${m.meta}%</span>
-              <span class="badge ${ok ? 'badge-green' : 'badge-amber'}">${ok ? 'No prazo' : `Faltam ${m.meta - m.atual} p.p.`}</span>
+              <span class="badge ${ok ? 'badge-green' : 'badge-amber'}">${ok ? 'No prazo' : `${m.meta - m.atual} pts abaixo da meta`}</span>
             </div>
           </div>
         `;
@@ -862,8 +926,8 @@
       return `
         <div class="screen-header">
           <div>
-            <h1 class="screen-title">Metas de desempenho</h1>
-            <p class="screen-subtitle">Placar operacional consolidado · Atualizado pelas ações do turno</p>
+            <h1 class="screen-title">Desempenho operacional</h1>
+            <p class="screen-subtitle">Indicadores consolidados do turno · ${cfg.nome}</p>
           </div>
         </div>
 
@@ -874,9 +938,9 @@
             <div class="card-title">Impacto das ações no turno</div>
             <div style="margin-top: 12px;">
               <div class="action-summary-row">
-                <span>Nova grade de horários no pico</span>
+                <span>Solicitação de nova grade no pico</span>
                 <span class="badge ${state.gradeEnviada ? 'badge-green' : 'badge-gray'}">
-                  ${state.gradeEnviada ? `Aplicada às ${state.gradeEnviadaHora}` : 'Pendente'}
+                  ${state.gradeEnviada ? `Solicitada às ${state.gradeEnviadaHora}` : 'Pendente'}
                 </span>
               </div>
               <div class="action-summary-row">
@@ -891,19 +955,18 @@
           </div>
 
           <div class="card">
-            <div class="card-title">Situação por linha</div>
+            <div class="card-header-flex">
+              <span class="card-title">Situação da linha</span>
+              <button class="btn-secondary" style="height:28px; padding:0 10px; font-size:12px;" onclick="editarSituacaoLinha()">Editar</button>
+            </div>
             <div style="margin-top: 12px;">
               <div class="action-summary-row">
-                <span>Linha Sul · Frota disponível</span>
-                <strong>12 / 14 trens (86%)</strong>
-              </div>
-              <div class="action-summary-row">
-                <span>Linha Centro · Frota disponível</span>
-                <strong>16 / 18 trens (89%)</strong>
+                <span>Frota disponível em operação</span>
+                <strong>${cfg.frotaDisponivel} / ${cfg.frotaTotal} trens (${pctFrota}%)</strong>
               </div>
               <div class="action-summary-row">
                 <span>Janela noturna de manutenção</span>
-                <span class="badge badge-green">00h30 – 04h00 livre</span>
+                <span class="badge badge-green">${cfg.janelaManutencao}</span>
               </div>
             </div>
           </div>
@@ -914,16 +977,14 @@
     function renderFalhas() {
       const padroes = detectarPadroesAutomaticos();
 
-      const padroesHtml = padroes.map((p, idx) => `
+      const padroesHtml = padroes.map((p) => `
         <div class="pattern-card">
           <div>
-            <div style="display:flex; align-items:center; gap:8px; margin-bottom:4px;">
-              <span class="badge ${p.qtd >= 3 ? 'badge-red' : 'badge-amber'}">Padrão detectado · ${p.qtd} ocorrências</span>
-              <span style="font-size:12px; color:var(--text-muted);">${p.local}</span>
-            </div>
             <div style="font-size:15px; font-weight:700;">${p.sistema} (${p.ultimoSintoma})</div>
-            <div style="font-size:13px; color:var(--text-secondary); margin-top:2px;">
-              Impacto acumulado: ${p.passageirosTotal.toLocaleString('pt-BR')} passageiros · Enviado automaticamente como ${idx + 1}º na Manutenção
+            <div style="display:flex; align-items:center; gap:8px; margin-top:6px; flex-wrap:wrap; font-size:13px; color:var(--text-secondary);">
+              <span class="badge ${p.qtd >= 3 ? 'badge-red' : 'badge-amber'}">Padrão detectado · ${p.qtd} ocorrências</span>
+              <span style="font-weight:500; color:var(--text-primary);">${p.local}</span>
+              <span>· Impacto acumulado: ${p.passageirosTotal.toLocaleString('pt-BR')} passageiros</span>
             </div>
           </div>
         </div>
@@ -943,7 +1004,7 @@
         <div class="screen-header">
           <div>
             <h1 class="screen-title">Falhas</h1>
-            <p class="screen-subtitle">Registre ocorrências individuais — o sistema agrupa repetições e identifica padrões sozinho</p>
+            <p class="screen-subtitle">Registro de ocorrências e padrões de recorrência</p>
           </div>
           <button class="btn-primary" onclick="openAddOcorrenciaModal()">+ Registrar ocorrência</button>
         </div>
@@ -986,9 +1047,9 @@
               <label class="form-label">Sistema / Equipamento</label>
               <select id="oc-sistema" class="form-select">
                 <option value="Circuito de via">Circuito de via</option>
-                <option value="Sistema de portas · Metrô 05">Sistema de portas · Metrô 05</option>
+                <option value="Sistema de portas · Trem 05">Sistema de portas · Trem 05</option>
                 <option value="Rede aérea">Rede aérea</option>
-                <option value="Tração · Metrô 08">Tração · Metrô 08</option>
+                <option value="Tração · Trem 08">Tração · Trem 08</option>
               </select>
             </div>
             <div class="form-group">
@@ -996,7 +1057,7 @@
               <select id="oc-local" class="form-select">
                 <option value="Estação Joana Bezerra">Estação Joana Bezerra</option>
                 <option value="Linha Sul · Setor Sul">Linha Sul · Setor Sul</option>
-                <option value="Linha Centro · Central">Linha Centro · Central</option>
+                <option value="Estação Recife">Estação Recife</option>
                 <option value="Frota Elétrica">Frota Elétrica</option>
               </select>
             </div>
@@ -1038,14 +1099,14 @@
                 riscoClass: 'badge-amber',
                 impacto: `${semelhantes.length} ocorrências detectadas pelo sistema`,
                 motivo: `Padrão identificado automaticamente após ${semelhantes.length} registros em ${local}.`,
-                janela: 'Hoje · 01h00 às 03h30',
+                janela: 'Hoje · 23h30 às 04h00',
                 janelaOk: true,
                 equipe: 'Equipe Plantão Noturno',
                 equipeOk: true,
                 pendencias: []
               });
             }
-            showToast(`Padrão identificado automaticamente em "${sistema}" (${semelhantes.length}x) e enviado à Manutenção!`);
+            showToast(`Padrão identificado automaticamente em "${sistema}" (${semelhantes.length}x).`);
           } else {
             showToast('Ocorrência registrada. O sistema monitora novas repetições.');
           }
@@ -1065,7 +1126,7 @@
       return cfg.horas.map(h => {
         const isPeak = ['07h-08h', '08h-09h', '17h-18h', '18h-19h'].includes(h.faixa);
         const trensHoraEfetivo = (state.gradeEnviada && isPeak)
-          ? Math.round(60 / state.targetHeadway)
+          ? state.targetTrensHora
           : h.trensHora;
 
         const publicoEvento = eventosAtivosLinha
@@ -1104,8 +1165,9 @@
     function handleFilterChange() {
       state.linha = document.getElementById('filter-linha').value;
       state.faixa = document.getElementById('filter-faixa').value;
-      const cfg = lineConfigs[state.linha];
-      state.targetHeadway = Math.max(5, cfg.intervaloAtual - 4);
+      const computedHours = getComputedHours();
+      const baseHour = computedHours.find(h => h.faixa === state.faixa) || computedHours[1];
+      state.targetTrensHora = Math.min(10, baseHour.trensHora + 2);
       render();
     }
 
@@ -1143,13 +1205,14 @@
       btn.disabled = false;
 
       if (state.activeTab === 'demanda' && state.demandaSubView === 'raiox') {
-        btn.textContent = 'Simular redistribuição de frota';
+        btn.textContent = 'Simular grade horária';
         btn.onclick = () => navigateTo('demanda', 'simulacao');
       } else if (state.activeTab === 'demanda' && state.demandaSubView === 'simulacao') {
         const cfg = lineConfigs[state.linha];
-        const viavel = Math.ceil(cfg.voltaCompletaMin / state.targetHeadway) <= cfg.frotaDisponivel;
+        const trensNecessarios = Math.ceil((cfg.voltaCompletaMin / 60) * state.targetTrensHora);
+        const viavel = trensNecessarios <= cfg.frotaDisponivel;
         btn.disabled = !viavel;
-        btn.textContent = 'Enviar nova grade de horários ao CCO';
+        btn.textContent = 'Solicitar mudança à Diretoria de Operações';
         btn.onclick = confirmSendGrade;
       } else if (state.activeTab === 'manutencao') {
         const sel = priorityQueue.find(p => p.id === state.selectedPriorityId) || priorityQueue[0];
