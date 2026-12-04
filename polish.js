@@ -22,7 +22,7 @@
     const evs = eventosOperacionais.filter(e => e.linha === state.linha && e.ativo);
     return cfg.horas.map(h => {
       const [a, b] = h.faixa.match(/\d+/g).map(Number);
-      const trensHoraEfetivo = state.gradeFaixas[h.faixa] ?? h.trensHora;
+      const trensHoraEfetivo = gradeLinha[state.linha].faixas[h.faixa] ?? h.trensHora;
       const publicoEvento = Math.round(evs.reduce((s, e) => s + e.publicoExtra * Math.max(0, Math.min(b, e.fim) - Math.max(a, e.ini)) / (e.fim - e.ini), 0));
       const entradasTotais = h.entradas + publicoEvento;
       const capacidade = trensHoraEfetivo * cfg.capacidadePorTrem;
@@ -42,7 +42,7 @@
 
   /* ---------- 2. Dados por linha (Falhas, Manutenção, Desempenho) ---------- */
   const ctx = {
-    sul: { oc: ocorrenciasBrutas.slice(), fila: priorityQueue.slice(), os: state.osAgendadas, sel: state.selectedPriorityId, kpis: state.kpis, grade: [state.gradeEnviada, state.gradeEnviadaHora, state.gradeFaixas] },
+    sul: { oc: ocorrenciasBrutas.slice(), fila: priorityQueue.slice(), os: state.osAgendadas, sel: state.selectedPriorityId, kpis: state.kpis },
     centro: {
       oc: [
         { id: 101, data: 'Hoje · 06:35', sistema: 'Rede aérea', local: 'Linha Centro · Camaragibe', sintoma: 'Oscilação de tensão no ramal', passageiros: 1700 },
@@ -57,17 +57,17 @@
         { id: 'circuito-recife', rank: '2º Circuito de via · Estação Recife', riscoLabel: 'Monitorado', riscoClass: 'badge-green', impacto: '2 ocorrências · 2.300 passageiros afetados', motivo: 'Padrão detectado automaticamente: recorrência no pico.', janela: 'Amanhã · 00h30 às 04h00', janelaOk: true, equipe: 'Equipe Sinalização C', equipeOk: true, pendencias: [{ id: 'pc1', descricao: 'Módulo de detecção de via (estoque 1, necessário 2)', tipo: 'Peça faltando', resolvida: false }] },
         { id: 'rede-camaragibe', rank: '3º Rede aérea · Ramal Camaragibe', riscoLabel: 'Monitorado', riscoClass: 'badge-green', impacto: '1 ocorrência · 1.700 passageiros afetados', motivo: 'Inspeção preventiva programada.', janela: 'Quinta · 00h00 às 04h00', janelaOk: true, equipe: 'Equipe Rede Aérea A', equipeOk: true, pendencias: [] }
       ],
-      os: [], sel: 'sistema-portas-05', kpis: { disponibilidade: 83, pontualidade: 85, prazoPreventivo: 80, satisfacao: 72 }, grade: [false, null, {}]
+      os: [], sel: 'sistema-portas-05', kpis: { disponibilidade: 70, pontualidade: 72, prazoPreventivo: 66, satisfacao: 64 }
     }
   };
-  function guardar(l) { const c = ctx[l]; c.oc = ocorrenciasBrutas.slice(); c.fila = priorityQueue.slice(); c.os = state.osAgendadas; c.sel = state.selectedPriorityId; c.kpis = state.kpis; c.grade = [state.gradeEnviada, state.gradeEnviadaHora, state.gradeFaixas]; }
+  function guardar(l) { const c = ctx[l]; c.oc = ocorrenciasBrutas.slice(); c.fila = priorityQueue.slice(); c.os = state.osAgendadas; c.sel = state.selectedPriorityId; c.kpis = state.kpis; }
   function carregar(l) {
     const c = ctx[l];
     ocorrenciasBrutas.splice(0, ocorrenciasBrutas.length, ...c.oc);
     priorityQueue.splice(0, priorityQueue.length, ...c.fila);
     state.osAgendadas = c.os; state.selectedPriorityId = c.sel; state.kpis = c.kpis;
-    [state.gradeEnviada, state.gradeEnviadaHora, state.gradeFaixas] = c.grade;
   }
+  window.kpisPorLinha = l => ctx[l].kpis;
   const hfc = window.handleFilterChange;
   window.handleFilterChange = function () {
     const nova = document.getElementById('filter-linha').value;
@@ -113,7 +113,7 @@
     manutencao: '<path d="M14.7 6.3a4 4 0 0 0-5 5L3 18l3 3 6.7-6.7a4 4 0 0 0 5-5l-2.5 2.5-2.2-.5-.5-2.2 2.2-2.8z"/>'
   };
   let matricula = '000000';
-  const atualizarUsuario = () => { const c = document.getElementById('user-info'); if (c) c.innerHTML = '<b>Diretor de Operações</b>Mat. ' + matricula; };
+  const atualizarUsuario = () => { const c = document.getElementById('user-info'); if (c) c.innerHTML = '<b>Equipe de Operações</b>Mat. ' + matricula; };
 
   function montarCabecalho() {
     document.querySelectorAll('.nav-item').forEach(b => {
@@ -124,7 +124,7 @@
     if (top && !top.querySelector('.topbar-right')) {
       const dir = document.createElement('div');
       dir.className = 'topbar-right';
-      dir.innerHTML = '<span class="clock" id="relogio"></span><div class="user-chip"><div class="avatar">DO</div><div id="user-info"></div><button class="sair" id="sair">Sair</button></div>';
+      dir.innerHTML = '<span class="clock" id="relogio"></span><div class="user-chip"><div class="avatar">EO</div><div id="user-info"></div><button class="sair" id="sair">Sair</button></div>';
       dir.prepend(top.querySelector('.sync-status'));
       top.appendChild(dir);
       const tick = () => { document.getElementById('relogio').textContent = new Date().toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }); };
@@ -170,7 +170,7 @@
       if (regularCritica || !doEvento.length || !doEvento.every(e => e.visto)) pendente = true;
     });
     const dot = document.getElementById('nav-dot-demanda');
-    if (dot) dot.className = pendente ? 'nav-dot' : 'nav-dot ok';
+    if (dot) dot.className = pendente ? 'nav-dot' : 'nav-dot off';
     return { critica, pendente };
   }
 
@@ -217,7 +217,7 @@
     const sel = priorityQueue.find(p => p.id === state.selectedPriorityId) || priorityQueue[0];
     const m = /(\d{2})h(\d{2}) às (\d{2})h(\d{2})/.exec(sel.janela) || [];
     if (!(v && v.ini)) v = { data: dataLocal(), ini: m[1] ? m[1] + ':' + m[2] : '00:00', fim: m[3] ? m[3] + ':' + m[4] : '04:00', equipe: sel.equipe };
-    const equipes = ['Equipe Rede Aérea A', 'Equipe Rede Aérea B', 'Equipe Tração A', 'Equipe Sinalização C', 'Equipe Portas A', 'Equipe Manutenção A', 'Equipe Plantão Noturno'];
+    const equipes = EQUIPES.slice();
     if (!equipes.includes(v.equipe)) equipes.unshift(v.equipe);
     openModal({
       title: 'Agendar manutenção preventiva',
@@ -289,7 +289,7 @@
       if (ini == null || fim == null || fim <= ini) return showToast('Informe horários válidos (ex.: 18:00 às 20:00), com o término depois do início.');
       const linha = val('ev-linha');
       closeModal();
-      eventosOperacionais.unshift({ id: 'ev-' + Date.now(), titulo: t, categoria: 'Evento Especial', linha, ini, fim, faixa: hh(ini) + '–' + hh(fim), estacao: val('ev-estacao'), publicoExtra: Number(val('ev-publico')) || 3000, ativo: true, observacao: 'Cadastrado pela Diretoria de Operações · Janela noturna de manutenção pode sofrer redução' });
+      eventosOperacionais.unshift({ id: 'ev-' + Date.now(), titulo: t, categoria: 'Evento Especial', linha, ini, fim, faixa: hh(ini) + '–' + hh(fim), estacao: val('ev-estacao'), publicoExtra: Number(val('ev-publico')) || 3000, ativo: true, observacao: 'Cadastrado pela Equipe de Operações · Janela noturna de manutenção pode sofrer redução' });
       document.getElementById('filter-linha').value = linha;
       window.handleFilterChange();
       showToast('Alerta de evento “' + t + '” ativado na ' + lineConfigs[linha].nome + '.');

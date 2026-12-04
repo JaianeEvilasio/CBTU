@@ -239,3 +239,4 @@ body.locked .sidebar,body.locked .main-wrapper,body.locked .fixed-footer{display
 .v-label-box.selected .v-hour{color:var(--brand-blue)}
 .delta-badge.up{background:var(--red-bg);color:var(--red-text)}
 .toast-banner{z-index:120}
+.nav-dot.off{display:none}

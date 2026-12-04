@@ -110,28 +110,38 @@
       darkMode: false,
 
       targetTrensHora: 8,
-      gradeEnviada: false,
-      gradeEnviadaHora: null,
-      gradeFaixas: {},
 
       selectedPriorityId: 'rede-aerea-sul',
       osAgendadas: [],
 
       kpis: {
-        disponibilidade: 79,
-        pontualidade: 82,
-        prazoPreventivo: 76,
-        satisfacao: 68
+        disponibilidade: 67,
+        pontualidade: 70,
+        prazoPreventivo: 62,
+        satisfacao: 58
       }
     };
 
+    // Grade horária aprovada pela Diretoria e histórico de solicitações, por linha
+    const gradeLinha = {
+      sul: { faixas: {}, solicitacoes: [] },
+      centro: { faixas: {}, solicitacoes: [] }
+    };
+
+    const EQUIPES = [
+      'Equipe Rede Aérea A', 'Equipe Rede Aérea B', 'Equipe Tração A', 'Equipe Sinalização C',
+      'Equipe Portas A', 'Equipe Manutenção A', 'Equipe Plantão Noturno'
+    ];
+
+    // Frota máxima: Linha Sul 9 trens, Linha Centro 10 trens.
+    // Voltas completas pelos tempos de viagem (Centro 28 min, Sul 25 min por sentido).
     const lineConfigs = {
       sul: {
         nome: 'Linha Sul',
-        frotaTotal: 14,
-        frotaDisponivel: 11,
+        frotaTotal: 9,
+        frotaDisponivel: 6,
         janelaManutencao: '00h00 – 04h00',
-        voltaCompletaMin: 60,
+        voltaCompletaMin: 50,
         capacidadePorTrem: 1000,
         intervaloAtual: 10,
         horas: [
@@ -146,20 +156,20 @@
       },
       centro: {
         nome: 'Linha Centro',
-        frotaTotal: 18,
-        frotaDisponivel: 15,
+        frotaTotal: 10,
+        frotaDisponivel: 7,
         janelaManutencao: '00h00 – 04h00',
-        voltaCompletaMin: 64,
+        voltaCompletaMin: 56,
         capacidadePorTrem: 1050,
         intervaloAtual: 8,
         horas: [
-          { faixa: '06h-07h', label: '06h', entradas: 6200, trensHora: 7, estacaoCheia: 'Camaragibe' },
-          { faixa: '07h-08h', label: '07h', entradas: 8600, trensHora: 7, estacaoCheia: 'Joana Bezerra' },
-          { faixa: '08h-09h', label: '08h', entradas: 7000, trensHora: 7, estacaoCheia: 'Recife' },
-          { faixa: '09h-10h', label: '09h', entradas: 4800, trensHora: 6, estacaoCheia: 'Afogados' },
-          { faixa: '12h-13h', label: '12h', entradas: 4500, trensHora: 6, estacaoCheia: 'Coqueiral' },
-          { faixa: '17h-18h', label: '17h', entradas: 7200, trensHora: 7, estacaoCheia: 'Recife' },
-          { faixa: '18h-19h', label: '18h', entradas: 6500, trensHora: 7, estacaoCheia: 'Jaboatão' }
+          { faixa: '06h-07h', label: '06h', entradas: 6200, trensHora: 6, estacaoCheia: 'Camaragibe' },
+          { faixa: '07h-08h', label: '07h', entradas: 8600, trensHora: 6, estacaoCheia: 'Joana Bezerra' },
+          { faixa: '08h-09h', label: '08h', entradas: 7000, trensHora: 6, estacaoCheia: 'Recife' },
+          { faixa: '09h-10h', label: '09h', entradas: 4800, trensHora: 5, estacaoCheia: 'Afogados' },
+          { faixa: '12h-13h', label: '12h', entradas: 4500, trensHora: 5, estacaoCheia: 'Coqueiral' },
+          { faixa: '17h-18h', label: '17h', entradas: 7200, trensHora: 6, estacaoCheia: 'Recife' },
+          { faixa: '18h-19h', label: '18h', entradas: 6500, trensHora: 6, estacaoCheia: 'Jaboatão' }
         ]
       }
     };
@@ -260,7 +270,7 @@
       const worst = criticalHours.sort((a, b) => b.lotacao - a.lotacao)[0];
 
       const navDot = document.getElementById('nav-dot-demanda');
-      if (navDot) navDot.className = worst ? 'nav-dot' : 'nav-dot ok';
+      if (navDot) navDot.className = worst ? 'nav-dot' : 'nav-dot off';
 
       // Banner de alerta de evento para a linha atual
       const eventosLinha = getEventosDaLinha(state.linha);
@@ -342,7 +352,6 @@
             <p class="screen-subtitle">Raio-X da operação · Entradas nas catracas + previsão de eventos</p>
           </div>
           <div style="display:flex; align-items:center; gap:10px;">
-            ${state.gradeEnviada ? `<span class="badge badge-green">Solicitação enviada às ${state.gradeEnviadaHora}</span>` : ''}
             <button class="btn-secondary" onclick="openAddEventoModal()">+ Cadastrar evento</button>
           </div>
         </div>
@@ -489,7 +498,7 @@
       const computedHours = getComputedHours();
       const baseHour = computedHours.find(h => h.faixa === state.faixa) || computedHours[1];
 
-      const trensAtual = baseHour.trensHora;
+      const trensAtual = baseHour.trensHoraEfetivo;
       const intAtual = Math.round(60 / trensAtual);
       const lotAtual = Math.round((baseHour.entradasTotais / (trensAtual * cfg.capacidadePorTrem)) * 100);
 
@@ -552,9 +561,9 @@
               <span class="card-title">Simular quantidade de trens por hora</span>
               <strong id="sim-slider-val">${state.targetTrensHora} trens/h · a cada ${intNovo} min</strong>
             </div>
-            <input type="range" min="4" max="12" step="1" value="${state.targetTrensHora}" oninput="updateTrensHora(this.value)" />
+            <input type="range" min="4" max="10" step="1" value="${state.targetTrensHora}" oninput="updateTrensHora(this.value)" />
             <div class="ticks">
-              <span>4 trens/h</span><span>6 trens/h</span><span>8 trens/h</span><span>10 trens/h</span><span>12 trens/h</span>
+              <span>4 trens/h</span><span>6 trens/h</span><span>8 trens/h</span><span>10 trens/h</span>
             </div>
           </div>
 
@@ -565,16 +574,24 @@
               <div class="info-row"><span>Volta completa</span><strong>${cfg.voltaCompletaMin} min</strong></div>
               <div class="info-row"><span>Trens necessários na grade</span><strong${viavel ? '' : ' style="color:var(--red-text);"'}>${trensNecessarios} trens</strong></div>
             </div>
+            ${viavel ? '' : `<div class="prio-meta" style="margin-top:10px; color:var(--red-text);">Faltam ${trensNecessarios - cfg.frotaDisponivel} trem(ns) disponível(is) para esta grade. Atualize a situação da frota em Desempenho.</div>`}
           </div>
         </div>
+
+        ${renderHistoricoGrade()}
       `;
     }
 
     function updateTrensHora(val) {
       state.targetTrensHora = Number(val);
+      refreshSim();
+    }
+
+    // Atualiza só os números da simulação (o controle deslizante não é recriado)
+    function refreshSim() {
       const tmp = document.createElement('div');
       tmp.innerHTML = renderSimulacao();
-      ['sim-grid', 'sim-slider-val', 'sim-restr'].forEach(id => {
+      ['sim-grid', 'sim-slider-val', 'sim-restr', 'sim-hist'].forEach(id => {
         const novo = tmp.querySelector('#' + id), antigo = document.getElementById(id);
         if (novo && antigo) antigo.replaceWith(novo);
       });
@@ -583,26 +600,97 @@
 
     function confirmSendGrade() {
       const cfg = lineConfigs[state.linha];
+      const g = gradeLinha[state.linha];
       const computedHours = getComputedHours();
       const baseHour = computedHours.find(h => h.faixa === state.faixa) || computedHours[1];
+      const de = baseHour.trensHoraEfetivo;
+      const para = state.targetTrensHora;
+
+      if (g.solicitacoes.some(r => r.faixa === state.faixa && r.status === 'pendente')) {
+        showToast('Já existe uma solicitação em análise para esta faixa horária.');
+        return;
+      }
+
       openModal({
         title: `Solicitar mudança de grade para ${cfg.nome} (${state.faixa})?`,
-        body: 'A solicitação será encaminhada à Diretoria de Operações para aprovação e aplicação na escala.',
-        dynamicHtml: `<div class="diff-box">Oferta ajustada: <strong>${baseHour.trensHora} trens/h → ${state.targetTrensHora} trens/h</strong></div>`,
+        body: 'A solicitação será encaminhada à Diretoria de Operações. A grade só muda se for aprovada.',
+        dynamicHtml: `<div class="diff-box">Oferta ajustada: <strong>${de} trens/h → ${para} trens/h</strong></div>`,
         confirmLabel: 'Solicitar à Diretoria',
         onConfirm: () => {
-          const primeira = !(state.faixa in state.gradeFaixas);
-          state.gradeEnviada = true;
-          state.gradeEnviadaHora = agoraHHMM();
-          state.gradeFaixas[state.faixa] = state.targetTrensHora;
-          if (primeira) {
-            state.kpis.pontualidade = Math.min(95, state.kpis.pontualidade + 4);
-            state.kpis.satisfacao = Math.min(95, state.kpis.satisfacao + 5);
-          }
-          showToast(`Solicitação enviada à Diretoria de Operações às ${state.gradeEnviadaHora}.`);
-          navigateTo('manutencao');
+          const sol = {
+            id: 'sol-' + Date.now(),
+            linha: state.linha,
+            faixa: state.faixa,
+            de,
+            para,
+            lotDe: baseHour.lotacao,
+            lotPara: Math.round((baseHour.entradasTotais / (para * cfg.capacidadePorTrem)) * 100),
+            hora: agoraHHMM(),
+            status: 'pendente',
+            motivo: ''
+          };
+          g.solicitacoes.unshift(sol);
+          showToast(`Solicitação enviada à Diretoria de Operações às ${sol.hora}. Aguardando resposta.`);
+          refreshSim();
+          setTimeout(() => decidirSolicitacao(sol.id), 6000);
         }
       });
+    }
+
+    // Resposta da Diretoria (simulada no protótipo): aprova quando a nova grade aumenta a oferta
+    // e reduz a lotação em pelo menos 10 pontos; caso contrário, recusa com o motivo.
+    function decidirSolicitacao(id) {
+      for (const l of Object.keys(gradeLinha)) {
+        const sol = gradeLinha[l].solicitacoes.find(r => r.id === id);
+        if (!sol) continue;
+        if (sol.para <= sol.de) {
+          sol.status = 'recusada';
+          sol.motivo = 'A grade proposta não aumenta a oferta.';
+        } else if (sol.lotDe - sol.lotPara < 10) {
+          sol.status = 'recusada';
+          sol.motivo = 'Ganho de lotação insuficiente (menos de 10 pontos).';
+        } else {
+          sol.status = 'aprovada';
+          sol.motivo = 'Nova grade em vigor.';
+          const primeira = !(sol.faixa in gradeLinha[l].faixas);
+          gradeLinha[l].faixas[sol.faixa] = sol.para;
+          if (primeira) {
+            const k = kpisDaLinha(l);
+            k.pontualidade = Math.min(95, k.pontualidade + 4);
+            k.satisfacao = Math.min(95, k.satisfacao + 5);
+          }
+        }
+        showToast(`Diretoria de Operações ${sol.status === 'aprovada' ? 'aprovou' : 'recusou'} a grade da ${lineConfigs[l].nome} (${sol.faixa.replace('-', '–')}).`);
+        if (state.activeTab === 'demanda' && state.demandaSubView === 'simulacao') refreshSim(); else render();
+        return;
+      }
+    }
+
+    function renderHistoricoGrade() {
+      const cfg = lineConfigs[state.linha];
+      const lista = gradeLinha[state.linha].solicitacoes;
+      const st = { pendente: ['badge-amber', 'Em análise'], aprovada: ['badge-green', 'Aprovada'], recusada: ['badge-red', 'Recusada'] };
+      const rows = lista.map(r => {
+        const [cls, label] = st[r.status];
+        const detalhe = r.status === 'pendente' ? 'Aguardando resposta da Diretoria de Operações' : r.motivo;
+        return `
+          <div class="check-item">
+            <div>
+              <strong>${r.faixa.replace('-', '–')} · ${r.de} → ${r.para} trens/h</strong>
+              <div class="prio-meta">Enviada às ${r.hora} · Lotação ${r.lotDe}% → ${r.lotPara}% · ${detalhe}</div>
+            </div>
+            <span class="badge ${cls}">${label}</span>
+          </div>`;
+      }).join('');
+      return `
+        <div class="card" id="sim-hist" style="margin-top:20px;">
+          <div class="card-header-flex">
+            <span class="card-title">Solicitações de grade · ${cfg.nome} (${lista.length})</span>
+          </div>
+          ${lista.length
+            ? `<div class="check-list">${rows}</div>`
+            : `<div class="prio-meta" style="margin-top:12px;">Nenhuma solicitação enviada para a ${cfg.nome}.</div>`}
+        </div>`;
     }
 
     // =========================================================
@@ -777,7 +865,7 @@
     function openAddManutencaoModal() {
       openModal({
         title: 'Adicionar manutenção preventiva',
-        body: 'Cadastre um novo serviço na fila e informe se há alguma peça faltando.',
+        body: 'Cadastre um novo serviço na fila, aloque a equipe responsável e informe se há alguma peça faltando.',
         dynamicHtml: `
           <div class="form-group">
             <label class="form-label">Equipamento / Trecho</label>
@@ -791,11 +879,20 @@
             <label class="form-label">Alguma peça faltando? (deixe em branco se estiver tudo OK)</label>
             <input id="new-maint-falta" class="form-input" placeholder="Ex: 2 molas de contato do pantógrafo" />
           </div>
+          <div class="form-group">
+            <label class="form-label">Equipe responsável</label>
+            <select id="new-maint-equipe" class="form-select">
+              <option value="">Selecione a equipe…</option>
+              ${EQUIPES.map(e => `<option>${e}</option>`).join('')}
+            </select>
+          </div>
         `,
         confirmLabel: 'Adicionar à fila',
         onConfirm: () => {
           const nome = document.getElementById('new-maint-nome').value.trim();
           if (!nome) return keepModalOpen('Informe o equipamento ou trecho.');
+          const equipe = document.getElementById('new-maint-equipe').value;
+          if (!equipe) return keepModalOpen('Selecione a equipe responsável.');
           const impacto = document.getElementById('new-maint-impacto').value.trim() || 'Manutenção preventiva programada';
           const falta = document.getElementById('new-maint-falta').value.trim();
 
@@ -811,7 +908,7 @@
             motivo: 'Cadastrado manualmente na gestão de manutenção.',
             janela: 'Hoje · 00h00 às 04h00',
             janelaOk: true,
-            equipe: 'Equipe Manutenção A',
+            equipe,
             equipeOk: true,
             pendencias: falta ? [{ id: 'p-' + Date.now(), tipo: 'Peça faltando', descricao: falta, resolvida: false }] : []
           });
@@ -868,21 +965,15 @@
     function editarSituacaoLinha(v) {
       const cfg = lineConfigs[state.linha];
       const [iniAtual, fimAtual] = cfg.janelaManutencao.split('–').map(t => t.trim().replace('h', ':'));
-      v = v || { total: cfg.frotaTotal, disp: cfg.frotaDisponivel, ini: iniAtual, fim: fimAtual };
+      v = v || { disp: cfg.frotaDisponivel, ini: iniAtual, fim: fimAtual };
 
       openModal({
         title: `Editar situação · ${cfg.nome}`,
-        body: 'Ajuste a quantidade de trens ou o horário da janela noturna de manutenção.',
+        body: `A ${cfg.nome} tem no máximo ${cfg.frotaTotal} trens. Ajuste os trens disponíveis ou o horário da janela noturna de manutenção.`,
         dynamicHtml: `
-          <div class="form-row-2">
-            <div class="form-group">
-              <label class="form-label">Total de trens da linha</label>
-              <input id="edit-frota-total" type="number" min="1" class="form-input" value="${v.total}" />
-            </div>
-            <div class="form-group">
-              <label class="form-label">Trens disponíveis em operação</label>
-              <input id="edit-frota-disp" type="number" min="1" class="form-input" value="${v.disp}" />
-            </div>
+          <div class="form-group">
+            <label class="form-label">Trens disponíveis em operação (de 1 a ${cfg.frotaTotal})</label>
+            <input id="edit-frota-disp" type="number" min="1" max="${cfg.frotaTotal}" class="form-input" value="${v.disp}" />
           </div>
           <div class="form-row-2">
             <div class="form-group">
@@ -898,25 +989,24 @@
         confirmLabel: 'Salvar alterações',
         onConfirm: () => {
           const n = {
-            total: Math.round(Number(document.getElementById('edit-frota-total').value)),
             disp: Math.round(Number(document.getElementById('edit-frota-disp').value)),
             ini: document.getElementById('edit-jan-ini').value,
             fim: document.getElementById('edit-jan-fim').value
           };
-          if (!(n.total >= 1) || !(n.disp >= 1) || n.disp > n.total) {
-            showToast('Informe quantidades válidas: ao menos 1 trem disponível e nunca mais que o total.');
+          if (!(n.disp >= 1) || n.disp > cfg.frotaTotal) {
+            showToast(`Informe de 1 a ${cfg.frotaTotal} trens disponíveis.`);
             return editarSituacaoLinha(n);
           }
           if (!n.ini || !n.fim || n.ini === n.fim) {
             showToast('Informe o início e o término da janela noturna.');
             return editarSituacaoLinha(n);
           }
-          cfg.frotaTotal = n.total;
           cfg.frotaDisponivel = n.disp;
           cfg.janelaManutencao = `${n.ini.replace(':', 'h')} – ${n.fim.replace(':', 'h')}`;
-          state.kpis.disponibilidade = Math.round((n.disp / n.total) * 100);
+          state.kpis.disponibilidade = Math.round((n.disp / cfg.frotaTotal) * 100);
+          resetTargetTrens();
 
-          showToast(`Situação da ${cfg.nome} atualizada (${n.disp}/${n.total} trens · janela ${cfg.janelaManutencao}).`);
+          showToast(`Situação da ${cfg.nome} atualizada (${n.disp}/${cfg.frotaTotal} trens · janela ${cfg.janelaManutencao}).`);
           render();
         }
       });
@@ -951,6 +1041,11 @@
       }).join('');
 
       const ativosEventosCount = eventosOperacionais.filter(e => e.ativo && e.linha === state.linha).length;
+      const ultimaSol = gradeLinha[state.linha].solicitacoes[0];
+      const stSol = !ultimaSol ? ['badge-gray', 'Sem solicitação']
+        : ultimaSol.status === 'pendente' ? ['badge-amber', `Em análise desde ${ultimaSol.hora}`]
+        : ultimaSol.status === 'aprovada' ? ['badge-green', 'Última aprovada']
+        : ['badge-red', 'Última recusada'];
 
       return `
         <div class="screen-header">
@@ -967,10 +1062,8 @@
             <div class="card-title">Impacto das ações no turno</div>
             <div style="margin-top: 12px;">
               <div class="action-summary-row">
-                <span>Solicitação de nova grade no pico</span>
-                <span class="badge ${state.gradeEnviada ? 'badge-green' : 'badge-gray'}">
-                  ${state.gradeEnviada ? `Solicitada às ${state.gradeEnviadaHora}` : 'Pendente'}
-                </span>
+                <span>Solicitação de nova grade</span>
+                <span class="badge ${stSol[0]}">${stSol[1]}</span>
               </div>
               <div class="action-summary-row">
                 <span>Ordens de manutenção agendadas</span>
@@ -1153,7 +1246,7 @@
       const eventosAtivosLinha = eventosOperacionais.filter(e => e.linha === state.linha && e.ativo);
 
       return cfg.horas.map(h => {
-        const trensHoraEfetivo = state.gradeFaixas[h.faixa] ?? h.trensHora;
+        const trensHoraEfetivo = gradeLinha[state.linha].faixas[h.faixa] ?? h.trensHora;
 
         const publicoEvento = eventosAtivosLinha
           .filter(ev => ev.faixa === h.faixa)
@@ -1199,10 +1292,19 @@
       return { cls: 'badge-green', label: 'OK' };
     }
 
+    // Sugestão inicial: +2 trens/h sobre a oferta atual, limitada ao que a frota disponível comporta
     function resetTargetTrens() {
+      const cfg = lineConfigs[state.linha];
       const hs = getComputedHours();
       const h = hs.find(x => x.faixa === state.faixa) || hs[1];
-      state.targetTrensHora = Math.min(10, h.trensHora + 2);
+      let t = Math.min(10, h.trensHoraEfetivo + 2);
+      while (t > 4 && Math.ceil((cfg.voltaCompletaMin * t) / 60) > cfg.frotaDisponivel) t--;
+      state.targetTrensHora = t;
+    }
+
+    // Indicadores de uma linha, mesmo quando ela não é a que está em exibição
+    function kpisDaLinha(l) {
+      return (l === state.linha || !window.kpisPorLinha) ? state.kpis : window.kpisPorLinha(l);
     }
 
     function toggleDarkMode() {
