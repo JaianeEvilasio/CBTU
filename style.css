@@ -231,3 +231,11 @@ body.locked .sidebar,body.locked .main-wrapper,body.locked .fixed-footer{display
 .hora-par{display:flex;align-items:center;gap:8px}
 .hora-par span{font-size:12px;color:var(--text-muted)}
 .event-alert-banner.visto{background:var(--bg-surface);border-color:var(--border)}
+/* ---------- Ajustes v3: capacidade por faixa, seleção, simulação ---------- */
+.v-col{position:relative}
+.cap-tick{position:absolute;left:-7px;right:-7px;border-top:2px dashed var(--bar-cap-line);pointer-events:none;z-index:2}
+.legend-line{display:inline-block;width:16px;border-top:2px dashed var(--bar-cap-line);margin-right:6px;vertical-align:middle}
+.v-col.selected .v-bar{outline:2px solid var(--text-secondary);outline-offset:2px}
+.v-label-box.selected .v-hour{color:var(--brand-blue)}
+.delta-badge.up{background:var(--red-bg);color:var(--red-text)}
+.toast-banner{z-index:120}

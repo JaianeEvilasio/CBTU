@@ -22,8 +22,7 @@
     const evs = eventosOperacionais.filter(e => e.linha === state.linha && e.ativo);
     return cfg.horas.map(h => {
       const [a, b] = h.faixa.match(/\d+/g).map(Number);
-      const pico = ['07h-08h', '08h-09h', '17h-18h', '18h-19h'].includes(h.faixa);
-      const trensHoraEfetivo = (state.gradeEnviada && pico) ? state.targetTrensHora : h.trensHora;
+      const trensHoraEfetivo = state.gradeFaixas[h.faixa] ?? h.trensHora;
       const publicoEvento = Math.round(evs.reduce((s, e) => s + e.publicoExtra * Math.max(0, Math.min(b, e.fim) - Math.max(a, e.ini)) / (e.fim - e.ini), 0));
       const entradasTotais = h.entradas + publicoEvento;
       const capacidade = trensHoraEfetivo * cfg.capacidadePorTrem;
@@ -43,7 +42,7 @@
 
   /* ---------- 2. Dados por linha (Falhas, Manutenção, Desempenho) ---------- */
   const ctx = {
-    sul: { oc: ocorrenciasBrutas.slice(), fila: priorityQueue.slice(), os: state.osAgendadas, sel: state.selectedPriorityId, kpis: state.kpis, grade: [state.gradeEnviada, state.gradeEnviadaHora] },
+    sul: { oc: ocorrenciasBrutas.slice(), fila: priorityQueue.slice(), os: state.osAgendadas, sel: state.selectedPriorityId, kpis: state.kpis, grade: [state.gradeEnviada, state.gradeEnviadaHora, state.gradeFaixas] },
     centro: {
       oc: [
         { id: 101, data: 'Hoje · 06:35', sistema: 'Rede aérea', local: 'Linha Centro · Camaragibe', sintoma: 'Oscilação de tensão no ramal', passageiros: 1700 },
@@ -54,20 +53,20 @@
         { id: 106, data: '27/11 · 17:15', sistema: 'Circuito de via', local: 'Estação Recife', sintoma: 'Retenção na chave AMV', passageiros: 1000 }
       ],
       fila: [
-        { id: 'sistema-portas-05', rank: '1º Sistema de portas · Trem 05', riscoLabel: 'Atenção', riscoClass: 'badge-amber', impacto: '3 ocorrências em 30 dias · 2.800 passageiros afetados', motivo: 'Padrão detectado automaticamente: falha de fechamento.', janela: 'Hoje · 23h30 às 04h00', janelaOk: true, equipe: 'Equipe Portas A', equipeOk: true, pendencias: [] },
+        { id: 'sistema-portas-05', rank: '1º Sistema de portas · Trem 05', riscoLabel: 'Atenção', riscoClass: 'badge-amber', impacto: '3 ocorrências em 30 dias · 2.800 passageiros afetados', motivo: 'Padrão detectado automaticamente: falha de fechamento.', janela: 'Hoje · 00h00 às 04h00', janelaOk: true, equipe: 'Equipe Portas A', equipeOk: true, pendencias: [] },
         { id: 'circuito-recife', rank: '2º Circuito de via · Estação Recife', riscoLabel: 'Monitorado', riscoClass: 'badge-green', impacto: '2 ocorrências · 2.300 passageiros afetados', motivo: 'Padrão detectado automaticamente: recorrência no pico.', janela: 'Amanhã · 00h30 às 04h00', janelaOk: true, equipe: 'Equipe Sinalização C', equipeOk: true, pendencias: [{ id: 'pc1', descricao: 'Módulo de detecção de via (estoque 1, necessário 2)', tipo: 'Peça faltando', resolvida: false }] },
-        { id: 'rede-camaragibe', rank: '3º Rede aérea · Ramal Camaragibe', riscoLabel: 'Monitorado', riscoClass: 'badge-green', impacto: '1 ocorrência · 1.700 passageiros afetados', motivo: 'Inspeção preventiva programada.', janela: 'Quinta · 23h30 às 04h00', janelaOk: true, equipe: 'Equipe Rede Aérea A', equipeOk: true, pendencias: [] }
+        { id: 'rede-camaragibe', rank: '3º Rede aérea · Ramal Camaragibe', riscoLabel: 'Monitorado', riscoClass: 'badge-green', impacto: '1 ocorrência · 1.700 passageiros afetados', motivo: 'Inspeção preventiva programada.', janela: 'Quinta · 00h00 às 04h00', janelaOk: true, equipe: 'Equipe Rede Aérea A', equipeOk: true, pendencias: [] }
       ],
-      os: [], sel: 'sistema-portas-05', kpis: { disponibilidade: 83, pontualidade: 85, prazoPreventivo: 80, satisfacao: 72 }, grade: [false, null]
+      os: [], sel: 'sistema-portas-05', kpis: { disponibilidade: 83, pontualidade: 85, prazoPreventivo: 80, satisfacao: 72 }, grade: [false, null, {}]
     }
   };
-  function guardar(l) { const c = ctx[l]; c.oc = ocorrenciasBrutas.slice(); c.fila = priorityQueue.slice(); c.os = state.osAgendadas; c.sel = state.selectedPriorityId; c.kpis = state.kpis; c.grade = [state.gradeEnviada, state.gradeEnviadaHora]; }
+  function guardar(l) { const c = ctx[l]; c.oc = ocorrenciasBrutas.slice(); c.fila = priorityQueue.slice(); c.os = state.osAgendadas; c.sel = state.selectedPriorityId; c.kpis = state.kpis; c.grade = [state.gradeEnviada, state.gradeEnviadaHora, state.gradeFaixas]; }
   function carregar(l) {
     const c = ctx[l];
     ocorrenciasBrutas.splice(0, ocorrenciasBrutas.length, ...c.oc);
     priorityQueue.splice(0, priorityQueue.length, ...c.fila);
     state.osAgendadas = c.os; state.selectedPriorityId = c.sel; state.kpis = c.kpis;
-    [state.gradeEnviada, state.gradeEnviadaHora] = c.grade;
+    [state.gradeEnviada, state.gradeEnviadaHora, state.gradeFaixas] = c.grade;
   }
   const hfc = window.handleFilterChange;
   window.handleFilterChange = function () {
@@ -142,8 +141,37 @@
     if (sub && !sub.textContent.includes(cfg.nome)) sub.textContent += ' · ' + cfg.nome;
     document.querySelectorAll('.event-alert-banner button[onclick^="toggleEvento"]').forEach(b => {
       const ev = eventosOperacionais.find(e => e.id === /'([^']+)'/.exec(b.getAttribute('onclick'))[1]);
-      if (ev && ev.visto) { b.replaceWith(Object.assign(document.createElement('span'), { className: 'badge badge-green', textContent: 'Ciente às ' + ev.vistoHora })); }
+      if (ev && ev.visto) {
+        const banner = b.closest('.event-alert-banner');
+        banner.classList.add('visto');
+        const tag = banner.querySelector('.badge-amber');
+        if (tag) tag.className = 'badge badge-gray';
+        b.replaceWith(Object.assign(document.createElement('span'), { className: 'badge badge-green', textContent: 'Ciente às ' + ev.vistoHora }));
+      }
     });
+    // Bolinha do menu e rótulo do cartão de alerta
+    const { critica, pendente } = pontoDemanda();
+    const rotulo = document.querySelector('.alert-card:not(.ok) .alert-label');
+    if (rotulo && critica && !pendente) rotulo.textContent += ' · evento ciente';
+  }
+
+  // Bolinha de "Demanda": vermelha enquanto houver lotação crítica sem tratamento na linha em exibição.
+  // Crítica causada por evento some quando o alerta é marcado como ciente;
+  // crítica da demanda regular só some quando uma nova grade é solicitada.
+  function pontoDemanda() {
+    const evs = eventosOperacionais.filter(e => e.linha === state.linha && e.ativo);
+    let critica = false, pendente = false;
+    getComputedHours().forEach(h => {
+      if (h.lotacao <= 110) return;
+      critica = true;
+      const [a, b] = h.faixa.match(/\d+/g).map(Number);
+      const doEvento = evs.filter(e => Math.min(b, e.fim) > Math.max(a, e.ini));
+      const regularCritica = h.entradas / h.capacidade * 100 > 110;
+      if (regularCritica || !doEvento.length || !doEvento.every(e => e.visto)) pendente = true;
+    });
+    const dot = document.getElementById('nav-dot-demanda');
+    if (dot) dot.className = pendente ? 'nav-dot' : 'nav-dot ok';
+    return { critica, pendente };
   }
 
   /* ---------- 5. Barra inferior contextual ---------- */
@@ -172,12 +200,23 @@
     }
   };
 
-  /* ---------- 6. Agendamento editável ---------- */
+  /* ---------- 6. Agendamento editável (com validação da janela noturna da linha) ---------- */
   let osN = 141;
+  const pad2 = n => String(n).padStart(2, '0');
+  const dataLocal = () => { const d = new Date(); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); };
+  const minutos = t => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
+  // O período escolhido (pode virar a meia-noite) precisa caber na janela noturna da linha.
+  function dentroDaJanela(ini, fim, cfg) {
+    const j = cfg.janelaManutencao.split('–').map(t => minutos(t.trim().replace('h', ':')));
+    const w1 = j[0]; let w2 = j[1]; if (w2 <= w1) w2 += 1440;
+    const s0 = minutos(ini); let e0 = minutos(fim); if (e0 <= s0) e0 += 1440;
+    return (s0 >= w1 && e0 <= w2) || (s0 + 1440 >= w1 && e0 + 1440 <= w2);
+  }
   window.confirmScheduleOS = function (v) {
+    const cfg = lineConfigs[state.linha];
     const sel = priorityQueue.find(p => p.id === state.selectedPriorityId) || priorityQueue[0];
     const m = /(\d{2})h(\d{2}) às (\d{2})h(\d{2})/.exec(sel.janela) || [];
-    if (!(v && v.ini)) v = { data: new Date().toISOString().slice(0, 10), ini: m[1] ? m[1] + ':' + m[2] : '23:30', fim: m[3] ? m[3] + ':' + m[4] : '04:00', equipe: sel.equipe };
+    if (!(v && v.ini)) v = { data: dataLocal(), ini: m[1] ? m[1] + ':' + m[2] : '00:00', fim: m[3] ? m[3] + ':' + m[4] : '04:00', equipe: sel.equipe };
     const equipes = ['Equipe Rede Aérea A', 'Equipe Rede Aérea B', 'Equipe Tração A', 'Equipe Sinalização C', 'Equipe Portas A', 'Equipe Manutenção A', 'Equipe Plantão Noturno'];
     if (!equipes.includes(v.equipe)) equipes.unshift(v.equipe);
     openModal({
@@ -187,12 +226,17 @@
         '<div class="form-group"><label class="form-label">Data</label><input id="os-data" type="date" class="form-input" value="' + v.data + '"></div>' +
         '<div class="form-row-2"><div class="form-group"><label class="form-label">Início</label><input id="os-ini" type="time" class="form-input" value="' + v.ini + '"></div>' +
         '<div class="form-group"><label class="form-label">Término</label><input id="os-fim" type="time" class="form-input" value="' + v.fim + '"></div></div>' +
+        '<div class="prio-meta" style="margin:-4px 0 14px;">Janela noturna da ' + cfg.nome + ': ' + cfg.janelaManutencao + '</div>' +
         '<div class="form-group"><label class="form-label">Equipe responsável</label><select id="os-eq" class="form-select">' +
         equipes.map(e => '<option' + (e === v.equipe ? ' selected' : '') + '>' + e + '</option>').join('') + '</select></div>',
       confirmLabel: 'Gerar ordem de serviço',
       onConfirm: () => {
         const n = { data: val('os-data'), ini: val('os-ini'), fim: val('os-fim'), equipe: val('os-eq') };
         if (!n.data || !n.ini || !n.fim) { showToast('Informe a data e os horários da janela.'); return window.confirmScheduleOS(n); }
+        if (!dentroDaJanela(n.ini, n.fim, cfg)) {
+          showToast('Horário fora da janela noturna da linha (' + cfg.janelaManutencao + '). Ajuste o horário ou altere a janela em Desempenho.');
+          return window.confirmScheduleOS(n);
+        }
         const [, mes, dia] = n.data.split('-');
         sel.janela = dia + '/' + mes + ' · ' + n.ini.replace(':', 'h') + ' às ' + n.fim.replace(':', 'h');
         sel.equipe = n.equipe;
@@ -216,6 +260,11 @@
     sul: ['Linha Sul · Setor Sul', 'Linha Sul · Cajueiro Seco', 'Linha Sul · Prazeres', 'Linha Sul · Aeroporto', 'Estação Joana Bezerra', 'Estação Recife', 'Frota Elétrica', 'Pátio de manutenção'],
     centro: ['Linha Centro · Camaragibe', 'Linha Centro · Jaboatão', 'Linha Centro · Afogados', 'Linha Centro · Coqueiral', 'Estação Recife', 'Estação Joana Bezerra', 'Frota Elétrica', 'Pátio de manutenção']
   };
+  // Estações reais da CBTU Recife (a estação principal se chama "Recife")
+  const ESTACOES = {
+    centro: ['Recife', 'Joana Bezerra', 'Afogados', 'Ipiranga', 'Mangueira', 'Santa Luzia', 'Werneck', 'Barro', 'Tejipió', 'Coqueiral', 'Alto do Céu', 'Curado', 'Rodoviária', 'Cosme e Damião', 'Camaragibe', 'Cavaleiro', 'Floriano', 'Engenho Velho', 'Jaboatão'],
+    sul: ['Recife', 'Joana Bezerra', 'Largo da Paz', 'Imbiribeira', 'Antônio Falcão', 'Shopping', 'Tancredo Neves', 'Aeroporto', 'Porta Larga', 'Monte dos Guararapes', 'Prazeres', 'Cajueiro Seco']
+  };
   function modalOcorrencia() {
     document.getElementById('oc-sistema').innerHTML = Object.entries(SISTEMAS).map(([g, l]) => '<optgroup label="' + g + '">' + l.map(x => '<option>' + x + '</option>').join('') + '</optgroup>').join('');
     document.getElementById('oc-local').innerHTML = LOCAIS[state.linha].map(x => '<option>' + x + '</option>').join('');
@@ -227,6 +276,11 @@
       const d = e.target.value.replace(/\D/g, '').slice(0, 4);
       e.target.value = d.length > 2 ? d.slice(0, 2) + ':' + d.slice(2) : d;
     }));
+    document.getElementById('ev-estacao').closest('.form-group').innerHTML =
+      '<label class="form-label">Estação principal</label><select id="ev-estacao" class="form-select"></select>';
+    const preencherEstacoes = () => { document.getElementById('ev-estacao').innerHTML = ESTACOES[val('ev-linha')].map(x => '<option>' + x + '</option>').join(''); };
+    document.getElementById('ev-linha').addEventListener('change', preencherEstacoes);
+    preencherEstacoes();
     const btn = document.getElementById('modal-confirm-btn');
     btn.textContent = 'Ativar alerta';
     btn.onclick = () => {
@@ -235,7 +289,7 @@
       if (ini == null || fim == null || fim <= ini) return showToast('Informe horários válidos (ex.: 18:00 às 20:00), com o término depois do início.');
       const linha = val('ev-linha');
       closeModal();
-      eventosOperacionais.unshift({ id: 'ev-' + Date.now(), titulo: t, categoria: 'Evento Especial', linha, ini, fim, faixa: hh(ini) + '–' + hh(fim), estacao: val('ev-estacao').trim() || 'Estação Recife', publicoExtra: Number(val('ev-publico')) || 3000, ativo: true, observacao: 'Cadastrado pela Diretoria de Operações · Janela noturna de manutenção pode sofrer redução' });
+      eventosOperacionais.unshift({ id: 'ev-' + Date.now(), titulo: t, categoria: 'Evento Especial', linha, ini, fim, faixa: hh(ini) + '–' + hh(fim), estacao: val('ev-estacao'), publicoExtra: Number(val('ev-publico')) || 3000, ativo: true, observacao: 'Cadastrado pela Diretoria de Operações · Janela noturna de manutenção pode sofrer redução' });
       document.getElementById('filter-linha').value = linha;
       window.handleFilterChange();
       showToast('Alerta de evento “' + t + '” ativado na ' + lineConfigs[linha].nome + '.');
@@ -292,6 +346,10 @@
   }
 
   /* ---------- Inicialização ---------- */
+  // A Linha Centro é a primeira a ser exibida; os dados da Sul ficam guardados em ctx.sul.
+  carregar('centro');
+  document.getElementById('filter-linha').value = 'centro';
+  resetTargetTrens();
   const original = window.render;
   window.render = function () { original.apply(this, arguments); trocarTextos(document.body); montarCabecalho(); ajustes(); };
   window.render();
